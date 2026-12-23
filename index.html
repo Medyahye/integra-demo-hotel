@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gestion hôtelière (démo) – Integra Solutions</title>
+<meta name="description" content="Démonstration (données fictives) : chambres, réservations, facturation et tableau de bord pour un hôtel ou une résidence de Nouakchott, par Integra Solutions.">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1f2328; --muted:#646a73; --line:#e3e5e8; --line2:#cdd1d6; --hover:#f4f5f6;
+  --accent:#00796b; --accent-d:#005a4f; --accent-l:#e3f1ef; --accent-m:#a9d4cd;
+  --bad:#b3261c; --warn:#a15c00; --ok:#3b7d4f;
+  --radius:12px; --side:244px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:400}
+h2{font-size:1rem;font-weight:500}
+h3{font-size:.95rem;font-weight:500}
+a{color:var(--accent-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+.ico{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.ico.sm{width:20px;height:20px}
+.ico.lg{width:48px;height:48px}
+
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 16px;font-weight:500;font-size:.94rem;line-height:1.25}
+.logo small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
+.logo-mark{width:40px;height:40px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent-l);color:var(--accent-d)}
+.nav .cnt{margin-left:auto;color:var(--muted);font-size:.84rem;font-weight:500}
+.nav a.active .cnt{color:var(--accent-d)}
+.side-foot{margin-top:auto;padding:0 12px 4px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.demo-badge{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted);white-space:nowrap;background:#fff}
+.main{padding:32px 40px 24px;min-width:0}
+.wrap{max-width:1140px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.topbar h1{flex:1;min-width:0;overflow-wrap:anywhere}
+.mobile-brand{display:none}
+.bottom-nav{display:none}
+.notice{border:1px solid var(--accent-m);background:var(--accent-l);color:var(--accent-d);border-radius:10px;padding:8px 14px;font-size:.84rem;margin-bottom:18px;overflow-wrap:anywhere}
+.notice.warn{border-color:#ecd3a8;background:#fdf6e8;color:#6e4300}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}
+.card+.card{margin-top:16px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.card-h .sub{color:var(--muted);font-size:.86rem}
+.card-h .grow{flex:1;min-width:0}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:16px}
+.kpi{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 24px 16px 16px;text-align:left;min-width:0}
+.kpi{color:inherit;text-decoration:none}
+.kpi[data-go]{cursor:pointer}
+.kpi[data-go]:hover{background:var(--hover)}
+.kpi .l{color:var(--muted);font-size:.84rem}
+.kpi .v{font-size:1.5rem;font-weight:400;margin-top:4px;line-height:1.2;overflow-wrap:anywhere}
+.kpi .s{color:var(--muted);font-size:.8rem;margin-top:2px;overflow-wrap:anywhere}
+.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+.info div{min-width:0;overflow-wrap:anywhere}
+.info span{display:block;color:var(--muted);font-size:.78rem}
+.info b{font-weight:500}
+a.btn{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:20px;padding:0 18px;font-weight:500;min-height:40px;font-size:.92rem}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent-d);padding:0 12px}
+.btn.text:hover{background:var(--accent-l)}
+.btn.danger,.btn.text.danger{color:var(--bad)}
+.btn.text.danger:hover{background:#fdecea}
+.btn.sm{padding:0 12px;min-height:32px;font-size:.86rem;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.8rem;white-space:nowrap;color:var(--muted);background:#fff}
+.badge.bad,.badge.warn,.badge.ok{color:var(--ink)}
+.badge.bad:before,.badge.warn:before,.badge.ok:before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.badge.bad:before{background:var(--bad)}
+.badge.warn:before{background:#d96b00}
+.badge.ok:before{background:var(--ok)}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
+.filters .field{flex:1;min-width:150px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.8rem;color:var(--muted)}
+.inp{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;min-height:40px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.bad{color:var(--bad)!important}
+.warn{color:var(--warn)}
+.okc{color:var(--ok)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.seg a,.seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 14px;min-height:36px;font-size:.88rem;font-weight:500;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.seg a:hover,.seg button:hover{background:var(--hover)}
+.seg a.on,.seg button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty .ico{color:var(--line2)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--accent-d);text-decoration:none;font-weight:500;font-size:.9rem;margin-bottom:8px;min-height:32px}
+.sep{height:16px}
+
+table.rt{width:100%;border-collapse:collapse}
+.rt th{text-align:left;font-size:.8rem;font-weight:500;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt tbody tr:hover{background:var(--hover)}
+.rt .pn{font-weight:500}
+.rt .ps{color:var(--muted);font-size:.82rem}
+.rt td,.rt .pn,.rt .ps{overflow-wrap:anywhere;min-width:0}
+.rt .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.rt .th-r,.rt td.right{text-align:right}
+.rt tfoot td{font-weight:500;border-top:2px solid var(--line2);border-bottom:0}
+.rt tr.sub td{background:var(--hover);font-weight:500}
+
+.bar-bg{height:8px;background:var(--hover);border-radius:99px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.bar-fg{height:100%;background:var(--accent);border-radius:99px}
+.bar-fg.warn{background:#d96b00}.bar-fg.bad{background:var(--bad)}
+.bar-mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.pb{display:flex;align-items:center;gap:8px;min-width:120px}
+.pb .bar-bg{flex:1}
+.pb b{font-weight:500;font-size:.84rem;min-width:40px;text-align:right}
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--accent-m);cursor:pointer}
+.chart .bar.today{fill:var(--accent)}
+.chart .bar:hover,.chart .bar.sel{fill:var(--accent-d)}
+.chart text{font-size:10px;fill:#646a73}
+.chart-info{font-size:.88rem;color:var(--muted);min-height:24px;margin-bottom:6px}
+.chart-info b{color:var(--ink);font-weight:500}
+.alerts{display:flex;flex-direction:column}
+.al{display:flex;gap:14px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);align-items:center;width:100%;background:none;text-align:left;text-decoration:none;color:var(--ink)}
+.al:last-child{border-bottom:0}
+.al:hover{background:var(--hover)}
+.al .ai{flex:none;display:grid;place-items:center}
+.al .ai.bad{color:var(--bad)}
+.al .ai.warn{color:#c26a00}
+.al .ai.mute{color:var(--muted)}
+.al .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.al .tx b{display:block;font-weight:500;font-size:.92rem}
+.al .tx span{color:var(--muted);font-size:.82rem}
+
+/* planning */
+.g-row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.g-row.lot{background:var(--hover);padding:6px 8px;font-weight:500;border-radius:6px;margin-top:8px;border-bottom:0}
+.g-l{min-width:0;overflow-wrap:anywhere;font-size:.88rem}
+.g-l span{display:block;color:var(--muted);font-size:.76rem}
+.g-t{position:relative;height:24px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--line) calc(10% - 1px),var(--line) 10%)}
+.g-t i{position:absolute;display:block;border-radius:3px}
+.g-p{top:2px;height:8px;background:var(--accent-m)}
+.g-r{top:12px;height:9px;background:var(--accent)}
+.g-r.late{background:var(--bad)}
+.g-n{top:0;bottom:0;width:2px;background:var(--ink);border-radius:0!important}
+.g-key{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.g-key i{display:inline-block;width:18px;height:8px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* pointage */
+.seg3{display:flex;gap:4px}
+.seg3 button{border:1px solid var(--line2);background:#fff;border-radius:8px;min-height:36px;min-width:44px;padding:0 10px;font-weight:500;font-size:.86rem}
+.seg3 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg3 button.a[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.seg3 button[disabled]{opacity:.4;cursor:not-allowed}
+.hsin{width:72px;min-height:36px;padding:4px 8px}
+.strip{display:flex;gap:2px;flex-wrap:wrap}
+.strip i{font-style:normal;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;font-size:.68rem;color:var(--muted)}
+.strip i.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.strip i.h{background:var(--accent-m);border-color:var(--accent-m);color:var(--accent-d)}
+.strip i.a{background:#fdecea;border-color:#f3c6c1;color:var(--bad)}
+
+/* modales */
+.overlay{position:fixed;inset:0;background:rgba(31,35,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:92vh;overflow:auto;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.modal.narrow{max-width:460px}
+.modal.wide{max-width:900px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:3}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:.88rem}
+.modal-b .err:not(:empty){position:sticky;top:68px;z-index:2;background:#fdecea;border:1px solid #f3c6c1;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.inp.invalid{border-color:var(--bad);outline:2px solid #fdecea}
+.x{border:0;background:transparent;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--hover)}
+.lrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
+.toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:80;width:max-content;max-width:calc(100vw - 48px)}
+.toast{background:#2b2f33;color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:.9rem}
+.toast.err{background:#8c1d18}
+
+.foot{margin-top:40px;padding:16px 0 8px;border-top:1px solid var(--line);display:flex;gap:12px 16px;justify-content:space-between;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.foot .btns{gap:4px}
+
+.recov{max-width:560px;margin:12vh auto;padding:0 20px}
+.recov .card{padding:28px}
+.recov p{color:var(--muted)}
+
+/* rapports (feuilles A4) */
+.sheet{overflow-wrap:anywhere;background:#fff;color:#000;border:1px solid var(--line2);border-radius:4px;padding:20px 22px;max-width:794px;margin:0 auto;font-size:13px;line-height:1.35}
+.sheet h2{font-size:18px;font-weight:600;margin:0 0 2px}
+.sheet h3{font-size:13px;margin:14px 0 4px;border-bottom:1px solid #000;padding-bottom:2px;font-weight:600}
+.sheet .sh-top{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;flex-wrap:wrap}
+.sheet .sh-top small{display:block;font-size:11px;color:#333}
+.sheet .warnbox{border:2px solid #000;padding:6px 8px;font-weight:600;margin:0 0 12px;font-size:12px}
+.sheet table{width:100%;border-collapse:collapse;table-layout:auto;margin:4px 0}
+.sheet th,.sheet td{border:1px solid #777;padding:3px 5px;text-align:left;vertical-align:top;font-size:12px}
+.sheet th{background:#eee;font-weight:600}
+.sheet td.r,.sheet th.r{text-align:right;white-space:nowrap}
+.sheet td.c,.sheet th.c{text-align:center}
+.sheet tr.tot td{font-weight:700;background:#f3f3f3}
+.sheet .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin-bottom:6px}
+.sheet .kv span{color:#333}
+.sheet .sig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.sheet .sig div{border-top:1px solid #000;padding-top:4px;font-size:11px;min-height:60px}
+.sheet .ft{font-size:11px;border-top:1px solid #777;margin-top:12px;padding-top:6px}
+.sheet .sm{font-size:11px;color:#333}
+.sheet .mx td,.sheet .mx th{padding:2px 2px;text-align:center;font-size:10px}
+.sheet .mx td.n,.sheet .mx th.n{text-align:left;font-size:11px}
+#printRoot{display:none}
+.sheet .scroll{overflow-x:auto;max-width:100%}
+.rec .side,.rec .bottom-nav{display:none}.rec .app{display:block}
+@media print{.sheet .scroll{overflow:visible}}
+.rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rp-grid .card+.card{margin-top:0}
+
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .sheet{border:0;border-radius:0;padding:0;max-width:none;margin:0;font-size:10pt;line-height:1.3}
+  #printRoot .sheet h2{font-size:15pt}
+  #printRoot .sheet h3{font-size:11pt;break-after:avoid}
+  #printRoot .sheet th,#printRoot .sheet td{padding:3pt 4pt;font-size:9pt}
+  #printRoot .sheet .mx td,#printRoot .sheet .mx th{font-size:7.5pt;padding:2pt 1pt}
+  #printRoot .sheet tr,#printRoot .sheet .warnbox,#printRoot .sheet .sig{break-inside:avoid}
+  #printRoot .sheet thead{display:table-header-group}
+  #printRoot .sheet th,#printRoot .sheet tr.tot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1280px){
+  table.rt.wide,table.rt.wide tbody,table.rt.wide tr,table.rt.wide td{display:block;width:100%}
+  .rt.wide thead,.rt.wide tfoot{display:none}
+}
+@media (max-width:1100px){
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead,.rt tfoot{display:none}
+}
+.cardmode tr,.rt tr{}
+@media (max-width:1280px){
+  .rt.wide tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt.wide td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt.wide td:last-child{border-bottom:0}
+  .rt.wide td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none;max-width:45%}
+  .rt.wide td.first{display:block;text-align:left}
+  .rt.wide td.first:before,.rt.wide td.act:before{display:none}
+  .rt.wide td.act{justify-content:flex-end}
+  .rt.wide tbody tr:hover{background:#fff}
+}
+@media (max-width:1100px){
+  .rt tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt td:last-child{border-bottom:0}
+  .rt td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none;max-width:45%}
+  .rt td.first{display:block;text-align:left}
+  .rt td.first:before,.rt td.act:before{display:none}
+  .rt td.act{justify-content:flex-end}
+  .rt tbody tr:hover{background:#fff}
+  .rt .pb{min-width:0;width:60%}
+  .rt .badges{justify-content:flex-end}
+}
+@media (min-width:700px) and (max-width:1280px){.rt.wide tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt.wide tr{margin-bottom:0!important}}
+@media (min-width:700px) and (max-width:1100px){.rt tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt tr{margin-bottom:0!important}}
+@media (max-width:900px){
+  a.pn,.back,.rt td a.lk{display:inline-flex;align-items:center;min-height:44px}
+  .app{display:block}
+  .side{display:none}
+  .main{padding:14px 16px 100px}
+  .mobile-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .mobile-brand .logo{padding:0}
+  .mobile-brand .demo-badge{margin-left:auto}
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.64rem;font-weight:500;padding:4px 0;position:relative;min-width:0;min-height:56px;justify-content:center}
+  .bottom-nav a .ico{width:22px;height:22px;padding:0}
+  .bottom-nav a.active{color:var(--accent-d)}
+  .bottom-nav a.active .ico{background:var(--accent-l);border-radius:12px;width:44px;height:26px;padding:3px 11px;box-sizing:border-box}
+  .bottom-nav .cnt{position:absolute;top:0;right:calc(50% - 24px);background:var(--bad);color:#fff;border-radius:99px;font-size:.62rem;padding:0 5px;line-height:16px;font-weight:500}
+  h1{font-size:1.3rem}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:14px}
+  .kpi .v{font-size:1.2rem}
+  .card{padding:16px}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .toasts{left:16px;right:16px;bottom:84px;width:auto;max-width:none}
+  .btn{min-height:44px}
+  .btn.sm{min-height:44px}
+  .seg a,.seg button{min-height:44px}
+  .seg3 button{min-height:44px}
+  .inp{min-height:48px}
+  .hsin{min-height:44px}
+  .x{width:44px;height:44px}
+  .info{grid-template-columns:minmax(0,1fr)}
+  .g-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .lrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .lrow .art{grid-column:1/-1}
+  .sheet{padding:14px 12px;font-size:12px}
+  .sheet .kv,.sheet .sig{grid-template-columns:minmax(0,1fr)}
+  .sheet .scroll{overflow-x:auto}
+  .rt .acts .btn{min-height:44px}
+}
+/* immobilier : compléments */
+.demo-ban{background:#fdf6e8;border-bottom:1px solid #ecd3a8;color:#6e4300;font-size:.78rem;text-align:center;padding:4px 12px;overflow-wrap:anywhere}
+.aging{display:flex;height:14px;border-radius:99px;overflow:hidden;border:1px solid var(--line);background:var(--hover);margin:6px 0 14px}
+.aging i{display:block;height:100%}
+.a0{background:#9ccfc7}.a1{background:#e8b04a}.a2{background:#d96b00}.a3{background:var(--bad)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:baseline}
+.arow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.arow:last-child{border-bottom:0}
+.arow span{min-width:0;overflow-wrap:anywhere}
+.mrow{display:grid;grid-template-columns:96px minmax(0,1fr) 108px;gap:12px;align-items:center;padding:7px 0}
+.mrow .num{text-align:right;font-size:.84rem}
+.kpi .s.bad{color:var(--bad)}
+.lettre{width:100%;min-height:260px;line-height:1.5;resize:vertical}
+.sms{min-height:110px}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.hint{font-size:.8rem;color:var(--muted)}
+.pill{display:inline-block;border:1px solid var(--line2);border-radius:99px;padding:0 10px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.tabs-sub{margin:-4px 0 14px;color:var(--muted);font-size:.86rem}
+.sheet .sh-top b.ag{font-size:15px}
+.sheet .draft{display:inline-block;border:2px solid #000;padding:2px 8px;font-weight:700;font-size:11px;letter-spacing:.04em}
+.sheet p{margin:6px 0}
+.sheet .big{font-size:20px;font-weight:700;letter-spacing:.04em;margin:8px 0 2px}
+.sheet .box{border:1px solid #777;padding:6px 8px;margin:8px 0}
+.sheet .lt{white-space:pre-wrap;margin:8px 0;font-size:13px;line-height:1.5}
+.sheet .right{text-align:right}
+@media print{#printRoot .sheet .lt{font-size:10.5pt}#printRoot .sheet .big{font-size:16pt}}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.docgrid .card+.card{margin-top:0}
+.docgrid .field{margin:10px 0}
+.edl td .inp{min-height:36px}
+@media (max-width:900px){.mrow{grid-template-columns:80px minmax(0,1fr) 92px;gap:8px}.docgrid{grid-template-columns:minmax(0,1fr)}.demo-ban{font-size:.72rem}}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1280px){table.rt.wide td{display:flex}table.rt.wide td.first{display:block}}
+.sheet .sig div.nb{border-top:0}
+.btn.mn{min-width:44px;min-height:44px;font-size:1.1rem}
+/* hôtel : compléments */
+.demo-ban{background:#fdf6e8;border-bottom:1px solid #ecd3a8;color:#6e4300;font-size:.78rem;text-align:center;padding:4px 12px;overflow-wrap:anywhere}
+.hint{font-size:.8rem;color:var(--muted)}
+.pill{display:inline-block;border:1px solid var(--line2);border-radius:99px;padding:0 10px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rm{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line2);border-left-width:6px;border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink);background:#fff;min-width:0;min-height:96px}
+.rm:hover{background:var(--hover)}
+.rm b{font-size:1.15rem;font-weight:500}
+.rm .ty{color:var(--muted);font-size:.78rem}
+.rm .sb{font-size:.84rem;font-weight:500}
+.rm .who{color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.rm-ok{border-left-color:#3b7d4f}.rm-in{border-left-color:var(--accent);background:var(--accent-l)}.rm-rs{border-left-color:#d9a21b;background:#fdf6e8}.rm-cl{border-left-color:#d96b00;background:#fff1e4}.rm-hs{border-left-color:#8a8f96;background:repeating-linear-gradient(135deg,#f1f2f3,#f1f2f3 6px,#e6e8ea 6px,#e6e8ea 12px)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle;border:1px solid var(--line2)}
+.lg-ok{background:#3b7d4f}.lg-in{background:var(--accent)}.lg-rs{background:#d9a21b}.lg-cl{background:#d96b00}.lg-hs{background:#8a8f96}.lg-t{background:#9aa3ab}
+.g-key span{display:inline-flex;align-items:center}
+table.pl{border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed}
+.pl th,.pl td{border:1px solid var(--line);padding:2px;height:44px;vertical-align:middle;text-align:center;font-size:.8rem}
+.pl thead th{background:var(--hover);font-weight:500;color:var(--muted);height:36px}
+.pl th.pl-r{width:150px;text-align:left;padding:2px 8px;background:#fff;position:sticky;left:0;z-index:2;font-weight:500}
+.pl thead th.pl-r{background:var(--hover)}
+.pl tr.sub td{background:var(--hover);font-weight:500;text-align:left;padding:4px 8px;height:30px}
+.pl .tod{box-shadow:inset 0 0 0 2px var(--accent-m)}
+.pl-b{display:flex;flex-direction:column;justify-content:center;border-radius:6px;min-height:36px;padding:2px 8px;text-decoration:none;color:#fff;text-align:left;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl-b small{font-weight:400;font-size:.7rem;opacity:.95}
+.pl-c{background:#8a6410}.pl-s{background:var(--accent)}.pl-t{background:#59616b}
+.pl-hs{background:repeating-linear-gradient(135deg,#f1f2f3,#f1f2f3 6px,#e0e3e6 6px,#e0e3e6 12px);color:#555;font-weight:500}
+.pl-add{border:0;background:transparent;color:var(--line2);width:100%;height:36px;border-radius:6px;font-size:1rem}
+.pl-add:hover,.pl-add:focus-visible{background:var(--accent-l);color:var(--accent-d)}
+@media (max-width:900px){.pl-add{min-height:44px;color:var(--muted)}.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.pl th.pl-r{width:96px}}
+.kpi.bad .v,.kpi .v.bad{color:var(--bad)}
+.sheet .right{text-align:right}
+.sheet .big{font-size:20px;font-weight:700;letter-spacing:.02em;margin:8px 0 2px}
+.sheet p{margin:6px 0}
+@media print{#printRoot .sheet .big{font-size:16pt}}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.docgrid .card+.card{margin-top:0}
+.docgrid .field{margin:10px 0}
+@media (max-width:900px){.docgrid{grid-template-columns:minmax(0,1fr)}.demo-ban{font-size:.72rem}.filters .btns{width:100%}}
+.btn.mn{min-width:44px;min-height:44px;font-size:1.1rem}
+.sheet .sig div.nb{border-top:0}
+.kpi .v{white-space:nowrap;overflow-wrap:normal}
+.grid .card+.card{margin-top:0}
+.g-key i.lg{width:12px;height:12px;border-radius:3px;margin-right:6px}
+@media (max-width:900px){.kpi .v{font-size:1.1rem}}
+@media (max-width:900px){.pl th.pl-r a{display:inline-flex;align-items:center;min-height:44px}.pl-b{min-height:44px}.pl th.pl-r{white-space:normal}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+<symbol id="i-site" viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4l16-.02V7z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"/></symbol>
+</defs></svg>
+<div class="demo-ban">Données fictives de démonstration : hôtel, clients, sociétés, tarifs et montants sont inventés. Aucun vrai établissement ni vraie personne.</div>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-bed"/></svg></span><span>Hôtel démo<small>Établissement fictif</small></span></div>
+    <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+    <div class="side-foot"><span class="demo-badge">Données fictives</span><span class="small muted">Démo éditée par Integra Solutions</span></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="printRoot"></div>
+<script>
+'use strict';
+var KEY='integra.hotel.demo.v1';
+var S=null, storeOK=true, UI={pv:'semaine',pd:null,fRes:'actives',q:'',qc:'',fFac:'tous',cd:null};
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var NB=' ';
+function fmt(n){n=Math.round(Number(n)||0);var neg=n<0;var s=String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB);return (neg?'−':'')+s}
+function mru(n){return fmt(n)+NB+'MRU'}
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function parse(s){var p=s.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]))}
+function addDays(s,n){var d=parse(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+function diff(a,b){return Math.round((parse(a)-parse(b))/864e5)}
+function addMonths(s,n){var d=parse(s),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);var last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return iso(d)}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function fd(s){return s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—'}
+function mo(s){return s.slice(0,7)}
+function mlab(m){return MOIS[+m.slice(5)-1]+' '+m.slice(0,4)}
+function addM(m,n){return mo(addMonths(m+'-01',n))}
+function dayOf(m,d){var last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();return m+'-'+pad(Math.min(d,last))}
+function byId(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function sum(a,f){return a.reduce(function(s,x){return s+f(x)},0)}
+function num(v){v=String(v==null?'':v).trim().replace(/[\s ]/g,'');if(!/^\d+([.,]\d+)?$/.test(v))return NaN;return parseFloat(v.replace(',','.'))}
+function uid(p){S.id=(S.id||1000)+1;return p+S.id}
+function words(n){
+  var u=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  var t=['','','vingt','trente','quarante','cinquante','soixante'];
+  function b100(n,fin){if(n<20)return u[n];var d=Math.floor(n/10),r=n%10;
+    if(d<=6)return t[d]+(r===1?' et un':r?'-'+u[r]:'');
+    if(d===7){var x=n-60;return 'soixante'+(x===11?' et onze':'-'+u[x])}
+    if(n===80)return 'quatre-vingt'+(fin?'s':'');return 'quatre-vingt-'+u[n-80]}
+  function b1000(n,fin){var h=Math.floor(n/100),r=n%100,s='';
+    if(h)s=(h===1?'cent':u[h]+' cent')+(h>1&&r===0&&fin?'s':'');
+    if(r)s+=(h?' ':'')+b100(r,fin);return s}
+  if(n===0)return 'zéro';var m=Math.floor(n/1e6),k=Math.floor(n%1e6/1000),r=n%1000,p=[];
+  if(m)p.push(m===1?'un million':b1000(m,true)+' millions');
+  if(k)p.push(k===1?'mille':b1000(k,false)+' mille');
+  if(r)p.push(b1000(r,true));return p.join(' ')}
+function enLettres(n){var w=words(Math.round(n));return w.charAt(0).toUpperCase()+w.slice(1)+' ouguiyas'}
+function ic(n,c){return '<svg class="ico '+(c||'')+'"><use href="#i-'+n+'"/></svg>'}
+function badge(t,c){return '<span class="badge '+(c||'')+'">'+esc(t)+'</span>'}
+function toast(t,err){var d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=t;$('#toasts').appendChild(d);setTimeout(function(){d.remove()},err?6000:3500)}
+function tbl(cols,rows,o){o=o||{};
+  if(!rows.length)return '<div class="empty">'+ic('info','lg')+'<div>'+esc(o.empty||'Aucun élément.')+'</div></div>';
+  return '<table class="rt wide"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.r?'th-r':'')+'">'+c.h+'</th>'}).join('')+'</tr></thead><tbody>'+
+   rows.map(function(r){return '<tr>'+r.map(function(c,i){var k=cols[i];return '<td data-label="'+esc(k.h)+'" class="'+(k.r?'right ':'')+(k.first?'first ':'')+(k.act?'act':'')+'">'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'+
+   (o.foot?'<tfoot><tr>'+o.foot.map(function(c,i){return '<td class="'+(cols[i]&&cols[i].r?'right':'')+'">'+c+'</td>'}).join('')+'</tr></tfoot>':'')+'</table>'}
+function btn(a,label,o){o=o||{};return '<button class="btn '+(o.c||'')+'" data-a="'+a+'"'+(o.id?' data-id="'+esc(o.id)+'"':'')+(o.id2?' data-id2="'+esc(o.id2)+'"':'')+(o.v?' data-v="'+esc(o.v)+'"':'')+' type="button">'+(o.i?ic(o.i,'sm'):'')+esc(label)+'</button>'}
+function lnk(h,t,c){return '<a class="'+(c||'pn')+'" href="#/'+h+'">'+esc(t)+'</a>'}
+function seg(items,cur){return '<div class="seg" role="tablist">'+items.map(function(i){return '<a href="#/'+i[0]+'" class="'+(i[0]===cur?'on':'')+'"'+(i[0]===cur?' aria-current="page"':'')+'>'+esc(i[1])+'</a>'}).join('')+'</div>'}
+function opts(list,sel){return list.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function sel(id,list,s){return '<select class="inp" id="'+id+'">'+opts(list,s)+'</select>'}
+
+/* modales et formulaires */
+var CUR=null;
+function closeModal(){$('#modalRoot').innerHTML='';CUR=null}
+function modal(title,body,foot,cls){
+  $('#modalRoot').innerHTML='<div class="overlay" data-a="ovl"><div class="modal '+(cls||'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-h"><h2>'+esc(title)+'</h2><button class="x" data-a="close" type="button" aria-label="Fermer">'+ic('close')+'</button></div><div class="modal-b">'+body+'</div>'+(foot?'<div class="modal-f">'+foot+'</div>':'')+'</div></div>';
+  var f=$('#modalRoot input,#modalRoot select,#modalRoot textarea');if(f&&!/Android|iPhone/.test(navigator.userAgent))f.focus()}
+function fld(f){
+  var id='f_'+f.k,v=f.v==null?'':f.v,c='field'+(f.full?' full':''),h;
+  if(f.t==='sel')h='<select class="inp" id="'+id+'">'+opts(f.o,v)+'</select>';
+  else if(f.t==='area')h='<textarea class="inp" id="'+id+'" rows="'+(f.rows||3)+'">'+esc(v)+'</textarea>';
+  else if(f.t==='chk')return '<div class="'+c+'"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="'+id+'"'+(v?' checked':'')+'> '+esc(f.l)+'</label></div>';
+  else h='<input class="inp" id="'+id+'" type="'+(f.t==='date'?'date':'text')+'" value="'+esc(v)+'"'+((f.t==='num'||f.t==='mru')?' inputmode="'+(f.t==='mru'?'numeric':'decimal')+'" autocomplete="off"':'')+(f.max?' max="'+f.max+'"':'')+(f.min?' min="'+f.min+'"':'')+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+'>';
+  return '<div class="'+c+'"><label for="'+id+'">'+esc(f.l)+(f.req?' *':'')+'</label>'+h+(f.hint?'<span class="hint">'+f.hint+'</span>':'')+'</div>'}
+function openForm(sp){
+  CUR=sp;
+  modal(sp.title,(sp.intro?'<p class="small muted" style="margin:0 0 12px">'+sp.intro+'</p>':'')+'<div class="err" id="ferr" role="alert"></div><form id="f" class="form" novalidate>'+sp.fields.map(fld).join('')+'</form>',
+    '<button class="btn" type="button" data-a="close">Annuler</button><button class="btn primary" type="submit" form="f">'+esc(sp.submit||'Enregistrer')+'</button>',sp.cls)}
+function submitForm(){
+  var sp=CUR;if(!sp||!sp.fields)return;var v={},err=null;$('#ferr').textContent='';
+  document.querySelectorAll('#f .invalid').forEach(function(x){x.classList.remove('invalid')});
+  sp.fields.forEach(function(f){var el=$('#f_'+f.k);if(!el)return;var raw=f.t==='chk'?el.checked:el.value.trim();
+    if(f.t==='chk'){v[f.k]=raw;return}
+    if(f.req&&raw===''){err=err||('Champ obligatoire : '+f.l+'.');el.classList.add('invalid');return}
+    if(f.t==='mru'){if(raw===''){v[f.k]=null;return}var q=raw.replace(/[\s ]/g,'');if(!/^\d+$/.test(q)){err=err||('Montant invalide : '+f.l+' (nombre entier de MRU, chiffres uniquement, sans décimale).');el.classList.add('invalid');return}v[f.k]=parseInt(q,10);return}
+    if(f.t==='num'){if(raw===''){v[f.k]=null;return}var n=num(raw);if(isNaN(n)){err=err||('Valeur numérique invalide : '+f.l+' (chiffres uniquement).');el.classList.add('invalid');return}v[f.k]=n;return}
+    if(f.t==='date'&&raw!==''&&(!/^\d{4}-\d{2}-\d{2}$/.test(raw)||isNaN(parse(raw)))){err=err||('Date invalide : '+f.l+'.');el.classList.add('invalid');return}
+    v[f.k]=raw});
+  if(!err)err=sp.onSubmit(v);
+  if(err){$('#ferr').textContent=err;var m=$('#modalRoot .modal-b');if(m)m.scrollTop=0;return}
+  closeModal();save();rebuild();render()}
+/* ---------- calculs ---------- */
+function rebuild(){}
+var ACTIF=['Confirmée','En séjour'];
+var MODES=['Espèces','Virement','Carte','Paiement mobile'];
+var CATS=['Restaurant','Blanchisserie','Minibar','Transfert','Autre'];
+var ORIG=['Direct (accueil)','Téléphone','E-mail','Agence','Plateforme (saisie à la main)'];
+var ETAGES={1:'1er étage',2:'2e étage',3:'3e étage'};
+function etLab(n){return n===0?'Rez-de-chaussée':n===1?'1er étage':n+'e étage'}
+function cli(id){return byId(S.clients,id)}
+function cnom(id){var c=cli(id);return c?c.nom:'?'}
+function room(id){return byId(S.rooms,id)}
+function typ(id){return byId(S.types,id)}
+function nights(r){return diff(r.dep,r.arr)}
+function effDep(r){return r.statut==='En séjour'&&r.dep<today()?addDays(today(),1):r.dep}
+function isHs(rm,d){return !!(rm.hs&&rm.hs.du<=d&&d<=rm.hs.au)}
+function seasonHigh(date){return S.param.haute.indexOf(+date.slice(5,7))>=0}
+function gridPrice(rm,arr,dep){
+  var t=typ(rm.type),n=diff(dep,arr);if(!t||n<1)return 0;
+  var h=seasonHigh(arr),nu=h?t.nh:t.nb,se=h?t.sh:t.sb,mo=h?t.mh:t.mb;
+  function rest(k){return se>0&&k>=7?Math.floor(k/7)*se+(k%7)*nu:k*nu}
+  var p=n*nu;
+  if(se>0&&n>=7)p=Math.min(p,rest(n));
+  if(mo>0&&n>=30)p=Math.min(p,Math.floor(n/30)*mo+rest(n%30));
+  return p}
+function extrasOf(r){return r.extras.filter(function(x){return !x.void})}
+function extrasTot(r){return sum(extrasOf(r),function(x){return x.qte*x.pu})}
+function isPen(r){return r.statut==='Annulée'||r.statut==='No-show'}
+function htOf(r){return isPen(r)?(r.penalite||0):r.total+extrasTot(r)}
+function taxe(ht,pct){return Math.round(ht*pct/100)}
+function invOf(r){return S.invs.filter(function(i){return i.res===r.id})[0]||null}
+function billNow(r){var inv=invOf(r);if(inv)return {ht:inv.ht,tva:inv.tva,ttc:inv.ttc,inv:inv};var ht=htOf(r),t=taxe(ht,S.param.tva);return {ht:ht,tva:t,ttc:ht+t,inv:null}}
+function paidRes(r){return sum(S.pays.filter(function(p){return p.res===r.id}),function(p){return p.m})}
+function allocInv(inv){return sum(S.pays,function(p){return sum((p.alloc||[]).filter(function(a){return a.inv===inv.id}),function(a){return a.m})})}
+function avoirsOf(inv){return S.avoirs.filter(function(a){return a.inv===inv.id})}
+function invNet(inv){return inv.ttc-sum(avoirsOf(inv),function(a){return a.m})}
+function invPaid(inv){return sum(S.pays.filter(function(p){return p.res===inv.res}),function(p){return p.m})+allocInv(inv)}
+function invSolde(inv){return invNet(inv)-invPaid(inv)}
+function resSolde(r){var b=billNow(r);return b.inv?invSolde(b.inv):b.ttc-paidRes(r)}
+function payeurOf(r){return r.payeur||r.client}
+function isSoc(id){var c=cli(id);return !!c&&c.type==='Société'}
+function resByInv(inv){return byId(S.res,inv.res)}
+function nextNo(k,date){var y=date.slice(0,4),key=k+y;S.seq[key]=(S.seq[key]||0)+1;return k+'-'+y+'-'+String(S.seq[key]).padStart(4,'0')}
+function closed(date){return S.caisse.some(function(c){return c.date===date})}
+function logR(r,t,d){r.hist.push({d:d||today(),t:t})}
+function addPay(o){var kind=o.m<0?'RB':(o.type==='Acompte'?'RA':'RE');
+  var p={id:uid('P'),no:nextNo(kind,o.date),date:o.date,m:o.m,mode:o.mode,type:o.type,res:o.res||null,soc:o.soc||null,alloc:o.alloc||[],ref:o.ref||''};S.pays.push(p);return p}
+function lignesOf(r){
+  var n=nights(r),L=[];
+  if(isPen(r)){L.push({lib:(r.statut==='No-show'?'Frais de non-présentation (no-show)':'Frais d’annulation')+' – réservation '+r.no,qte:1,pu:r.penalite,m:r.penalite});return L}
+  var rm=room(r.room),t=typ(rm.type);
+  var lib='Hébergement chambre '+rm.id+' ('+t.nom+'), du '+fd(r.arr)+' au '+fd(r.dep)+' ('+n+' nuit'+(n>1?'s':'')+')';
+  if(n>0&&r.total%n===0)L.push({lib:lib,qte:n,pu:r.total/n,m:r.total});else L.push({lib:lib,qte:1,pu:r.total,m:r.total});
+  extrasOf(r).forEach(function(x){L.push({lib:x.cat+' – '+x.lib+' ('+fd(x.date)+')',qte:x.qte,pu:x.pu,m:x.qte*x.pu})});
+  return L}
+function issueInvoice(r,date){
+  var L=lignesOf(r),ht=sum(L,function(l){return l.m}),tp=S.param.tva,tv=taxe(ht,tp);
+  var inv={id:uid('F'),no:nextNo('F',date),date:date,res:r.id,payeur:payeurOf(r),lignes:L,ht:ht,tvaPct:tp,tva:tv,ttc:ht+tv};
+  S.invs.push(inv);logR(r,'Facture '+inv.no+' établie',date);return inv}
+function socInvs(id){return S.invs.filter(function(i){return i.payeur===id}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.no<b.no?-1:1})}
+function socDue(id){return sum(socInvs(id).filter(function(i){return invSolde(i)>0}),invSolde)}
+function paySoc(id,date,m,mode,ref){
+  var rest=m,al=[];
+  socInvs(id).filter(function(i){return invSolde(i)>0}).forEach(function(i){if(rest<=0)return;var t=Math.min(rest,invSolde(i));al.push({inv:i.id,m:t});rest-=t});
+  return addPay({date:date,m:m,mode:mode,type:'Règlement',soc:id,alloc:al,ref:ref||''})}
+function invDue(inv){var c=cli(inv.payeur);return addDays(inv.date,c&&c.type==='Société'?(c.terme||0):0)}
+function caisseDay(date){var P=S.pays.filter(function(p){return p.date===date}),by={};MODES.forEach(function(m){by[m]=0});P.forEach(function(p){by[p.mode]+=p.m});return {P:P,by:by,tot:sum(P,function(p){return p.m})}}
+function conflict(rid,arr,dep,self){
+  var r=S.res.filter(function(x){return x.room===rid&&ACTIF.indexOf(x.statut)>=0&&x.id!==self&&x.arr<dep&&effDep(x)>arr})[0];
+  if(r)return 'Chevauchement refusé : la chambre '+rid+' est déjà prise par '+r.no+' ('+cnom(r.client)+', du '+fd(r.arr)+' au '+fd(r.dep)+').';
+  var rm=room(rid);
+  if(rm&&rm.hs&&arr<=rm.hs.au&&dep>rm.hs.du)return 'Chambre '+rid+' hors service du '+fd(rm.hs.du)+' au '+fd(rm.hs.au)+' ('+rm.hs.motif+').';
+  return null}
+function freeRooms(arr,dep,self){return S.rooms.filter(function(rm){return !conflict(rm.id,arr,dep,self)})}
+function occRes(rid,d){return S.res.filter(function(r){return r.room===rid&&ACTIF.indexOf(r.statut)>=0&&r.arr<=d&&effDep(r)>d})[0]||null}
+function inHouse(rid){return S.res.filter(function(r){return r.room===rid&&r.statut==='En séjour'})[0]||null}
+function roomStatus(rm){
+  var T=today();
+  if(isHs(rm,T))return 'Hors service';
+  if(inHouse(rm.id))return 'Occupée';
+  if(rm.menage!=='Propre')return 'À nettoyer';
+  if(S.res.some(function(r){return r.room===rm.id&&r.statut==='Confirmée'&&r.arr<=T&&r.dep>T}))return 'Réservée';
+  return 'Libre'}
+function nightRev(r){return r.total/nights(r)}
+function availCount(d){return S.rooms.filter(function(rm){return !isHs(rm,d)}).length}
+function soldRes(d){return S.res.filter(function(r){return (r.statut==='En séjour'||r.statut==='Terminée')&&r.arr<=d&&effDep(r)>d})}
+function stats(){
+  var T=today(),M=T.slice(0,7),first=M+'-01',d,sN=0,aN=0,rev=0;
+  for(d=first;d<=T;d=addDays(d,1)){var s=soldRes(d);sN+=s.length;aN+=availCount(d);rev+=sum(s,nightRev)}
+  var sT=soldRes(T),revT=sum(sT,nightRev);
+  var exM=0,exT=0,penM=0,penT=0;
+  S.res.forEach(function(r){extrasOf(r).forEach(function(x){if(x.date.slice(0,7)===M&&x.date<=T)exM+=x.qte*x.pu;if(x.date===T)exT+=x.qte*x.pu})});
+  S.invs.forEach(function(i){var r=resByInv(i);if(r&&isPen(r)){if(i.date.slice(0,7)===M)penM+=i.ht;if(i.date===T)penT+=i.ht}});
+  var occNow=S.rooms.filter(function(rm){return roomStatus(rm)==='Occupée'}).length,av=availCount(T);
+  var impSoc=0,impPar=0,nSoc=0,late=[];
+  S.invs.forEach(function(i){var s=invSolde(i);if(s>0){if(isSoc(i.payeur)){impSoc+=s;nSoc++;if(invDue(i)<T)late.push(i)}else impPar+=s}});
+  var unclosed=[];
+  S.pays.forEach(function(p){if(p.date<T&&!closed(p.date)&&unclosed.indexOf(p.date)<0)unclosed.push(p.date)});unclosed.sort();
+  return {T:T,M:M,occNow:occNow,av:av,occ:av?Math.round(occNow*100/av):0,occM:aN?Math.round(sN*100/aN):0,
+    adr:sN?Math.round(rev/sN):0,revpar:aN?Math.round(rev/aN):0,caM:Math.round(rev)+exM+penM,caT:Math.round(revT)+exT+penT,
+    encT:caisseDay(T).tot,encM:sum(S.pays.filter(function(p){return p.date.slice(0,7)===M}),function(p){return p.m}),
+    impSoc:impSoc,impPar:impPar,nSoc:nSoc,late:late,unclosed:unclosed,
+    arr:S.res.filter(function(r){return r.statut==='Confirmée'&&r.arr===T}),dep:S.res.filter(function(r){return r.statut==='En séjour'&&r.dep<=T}),
+    clean:S.rooms.filter(function(rm){return rm.menage!=='Propre'}),hs:S.rooms.filter(function(rm){return isHs(rm,T)}),sN:sN,aN:aN,revM:rev}}
+
+/* ---------- jeu de données fictif ---------- */
+function seed(){
+  var T=today();
+  S={meta:{v:1,base:T,touched:false},
+    param:{hotel:'Hôtel Démo Nouakchott (fictif)',adresse:'Tevragh Zeina, Nouakchott (adresse fictive)',tel:'+222 00 00 00 00 (fictif)',email:'contact@hotel-demo.invalid',rcnif:'RC 00000 / NIF 00000 (exemples fictifs)',iban:'MR00 0000 0000 0000 0000 0000 000 (compte fictif, banque fictive)',tva:0,haute:[11,12,1,2,3],
+      politique:'Annulation sans frais jusqu’à 48 h avant l’arrivée ; au-delà, une nuit peut être retenue (condition fictive, à fixer par l’établissement).',heureIn:'14 h',heureOut:'12 h'},
+    types:[],rooms:[],clients:[],res:[],pays:[],invs:[],avoirs:[],caisse:[],seq:{},id:1000};
+  [['T1','Simple',2,1800,2200,0,0,0,0],['T2','Double',3,2600,3200,0,0,0,0],['T3','Suite',4,4500,5500,0,0,0,0],
+   ['T4','Studio de résidence',3,3000,3600,18000,22000,60000,72000],['T5','Appartement de résidence',5,4200,5000,26000,31000,90000,105000]].forEach(function(t){
+    S.types.push({id:t[0],nom:t[1],cap:t[2],nb:t[3],nh:t[4],sb:t[5],sh:t[6],mb:t[7],mh:t[8]})});
+  [['101','T1',1],['102','T1',1],['103','T2',1],['104','T2',1],['105','T2',1],['106','T2',1],['107','T2',1],['108','T1',1],
+   ['201','T2',2],['202','T2',2],['203','T2',2],['204','T2',2],['205','T2',2],['206','T3',2],
+   ['301','T3',3],['302','T3',3],['303','T4',3],['304','T4',3],['305','T5',3],['306','T5',3]].forEach(function(x){
+    S.rooms.push({id:x[0],type:x[1],etage:x[2],menage:'Propre',hs:null,note:''})});
+  var rr=function(id){return room(id)};
+  rr('204').menage='En cours';rr('205').menage='À nettoyer';rr('107').menage='À nettoyer';
+  rr('108').hs={du:addDays(T,-1),au:addDays(T,2),motif:'Réparation de plomberie (fictif)'};
+  rr('206').note='Vue sur la cour, lit king size.';rr('305').note='Cuisine équipée, deux chambres.';
+  var C=[['C01','Aïcha M.','Mauritanienne','F'],['C02','Brahim S.','Sénégalaise','M'],['C03','Cheikh T.','Mauritanienne','M'],['C04','Djeinaba N.','Malienne','F'],
+    ['C05','Karim B. (fictif)','Marocaine','M'],['C06','Sophie L. (fictive)','Française','F'],['C07','Mehmet K. (fictif)','Turque','M'],['C08','Fatma Z.','Mauritanienne','F'],
+    ['C09','Gaye O.','Sénégalaise','M'],['C10','Halima R.','Mauritanienne','F'],['C11','Ismaël D.','Guinéenne','M'],['C12','Jeddou F.','Mauritanienne','M'],
+    ['C13','Pierre V. (fictif)','Française','M'],['C14','Lemrabott V.','Mauritanienne','M']];
+  C.forEach(function(c,i){var n=i+1;S.clients.push({id:c[0],type:'Particulier',nom:c[1],tel:'+222 00 20 00 '+pad(n),email:i%3===0?'client'+n+'@exemple.invalid':'',nat:c[2],
+    naiss:(1965+i*3)+'-'+pad(1+i%12)+'-'+pad(3+i)+'',lieuN:i%2?'Lieu fictif':'Ville fictive',prof:['Commerçant(e)','Ingénieur(e)','Consultant(e)','Enseignant(e)','Technicien(ne)'][i%5],
+    adresse:'Adresse fictive '+n,piece:i%3===0?'Passeport':'Carte d’identité',pieceNo:'FICTIF-'+String(1000+n),pieceInfo:'Délivrée le '+fd((2019+i%4)+'-0'+(1+i%9)+'-1'+(i%9))+' (fictif)',note:''})});
+  [['S01','Société Exemple Mines (fictive)',30,'Direction administrative'],['S02','Cabinet Démo Conseil (fictif)',15,'Secrétariat'],['S03','ONG Exemple Santé (fictive)',45,'Service logistique']].forEach(function(s,i){
+    S.clients.push({id:s[0],type:'Société',nom:s[1],tel:'+222 00 30 00 0'+(i+1),email:'compta'+(i+1)+'@exemple.invalid',contact:s[3],terme:s[2],nif:'NIF fictif 000000'+(i+1),adresse:'Adresse fictive, Nouakchott',note:'Société fictive, facturation sur compte.'})});
+  var ops=[],ord=0;
+  function op(d,f){ops.push({d:d,o:ord++,f:f})}
+  function mkRes(o){
+    var rm=room(o.room),arr=addDays(T,o.a),dep=addDays(T,o.d);
+    var r={id:uid('R'),no:'',client:o.c,room:o.room,arr:arr,dep:dep,pers:o.p||1,orig:o.orig||'Direct (accueil)',statut:o.s,payeur:o.soc||'',total:o.total||gridPrice(rm,arr,dep),
+      extras:[],penalite:0,note:o.note||'',venant:o.v||'Nouakchott',allant:o.al||'',acc:o.acc||'',ci:'',co:'',created:addDays(T,o.cr!==undefined?o.cr:Math.min(o.a-3,-1)),hist:[]};
+    S.res.push(r);
+    op(r.created,function(){r.no=nextNo('R',r.created);logR(r,'Réservation créée ('+r.orig+')',r.created)});
+    if(o.s==='En séjour'||o.s==='Terminée'){op(arr,function(){r.ci=arr;logR(r,'Check-in',arr)})}
+    (o.ex||[]).forEach(function(x,i){var dt=addDays(T,x[0]);op(dt,function(){r.extras.push({id:uid('X'),date:dt,cat:x[1],lib:x[2],qte:x[3],pu:x[4],void:false})})});
+    (o.pay||[]).forEach(function(x){var dt=addDays(T,x[0]);op(dt,function(){addPay({date:dt,m:x[1],mode:x[2],type:'Acompte',res:r.id});logR(r,'Acompte de '+mru(x[1])+' encaissé ('+x[2]+')',dt)})});
+    var evd=o.ev!==undefined?addDays(T,o.ev):dep;
+    if(o.s==='Terminée'||o.s==='Annulée'||o.s==='No-show'){
+      op(evd,function(){
+        if(o.s==='Terminée'){r.statut='Terminée';r.co=dep;logR(r,'Check-out',evd)}
+        else if(o.s==='No-show'){r.statut='No-show';r.penalite=o.pen;logR(r,'No-show déclaré',evd)}
+        else {r.statut='Annulée';r.penalite=0;logR(r,'Annulation sans frais',evd)}
+        var inv=(o.s!=='Annulée'||r.penalite>0)?issueInvoice(r,evd):null;
+        if(inv&&o.full){var sd0=invSolde(inv)-(o.owe||0);if(sd0>0)addPay({date:evd,m:sd0,mode:MODES[(inv.ttc+r.room.length)%4],type:'Règlement',res:r.id})}});
+      (o.after||[]).forEach(function(x){var dt=addDays(T,x[0]);op(dt,function(){addPay({date:dt,m:x[1],mode:x[2],type:'Règlement',res:r.id})})});
+      if(o.avoir)op(addDays(T,o.avoir[0]),function(){var inv=invOf(r),dt=addDays(T,o.avoir[0]),m=o.avoir[1],ht=Math.round(m/(1+inv.tvaPct/100));
+        S.avoirs.push({id:uid('A'),no:nextNo('AV',dt),date:dt,inv:inv.id,m:m,ht:ht,tva:m-ht,motif:o.avoir[2]})});
+      if(o.refund)op(addDays(T,o.refund[0]),function(){var dt=addDays(T,o.refund[0]),A=paidRes(r);addPay({date:dt,m:-A,mode:o.refund[1],type:'Remboursement',res:r.id})})}
+    return r}
+  /* en séjour */
+  mkRes({room:'101',c:'C01',a:-2,d:1,s:'En séjour',pay:[[-2,3000,'Espèces']],ex:[[-1,'Restaurant','Dîner (2 plats)',1,1500],[-1,'Blanchisserie','Linge (6 pièces)',1,900]]});
+  mkRes({room:'102',c:'C02',a:-1,d:2,p:2,s:'En séjour',orig:'Téléphone',pay:[[-1,2000,'Paiement mobile'],[0,1500,'Carte']]});
+  mkRes({room:'103',c:'C05',a:-3,d:2,s:'En séjour',pay:[[-3,5000,'Carte']],ex:[[-2,'Minibar','Boissons',3,350]]});
+  mkRes({room:'104',c:'C06',a:-3,d:0,p:2,s:'En séjour',orig:'Plateforme (saisie à la main)',pay:[[-3,4000,'Carte']],ex:[[-2,'Restaurant','Petits-déjeuners',2,800],[-1,'Restaurant','Dîner',1,2200]]});
+  mkRes({room:'201',c:'C09',a:-5,d:2,s:'En séjour',soc:'S01',orig:'E-mail',ex:[[-3,'Transfert','Transfert aéroport',1,2500]]});
+  mkRes({room:'202',c:'C13',a:-2,d:0,s:'En séjour',soc:'S02',orig:'E-mail',ex:[[-1,'Blanchisserie','Chemises',4,400]]});
+  mkRes({room:'203',c:'C10',a:-2,d:0,p:2,s:'En séjour',pay:[[-2,2600,'Espèces']],ex:[[-1,'Minibar','Boissons',2,350]]});
+  mkRes({room:'206',c:'C07',a:-4,d:3,p:2,s:'En séjour',pay:[[-4,10000,'Virement']],ex:[[-3,'Transfert','Transfert aéroport',1,2500],[-1,'Restaurant','Déjeuner d’affaires',1,6000]]});
+  mkRes({room:'302',c:'C11',a:-1,d:4,s:'En séjour',soc:'S03',orig:'E-mail'});
+  mkRes({room:'303',c:'C03',a:-12,d:18,p:2,s:'En séjour',orig:'Agence',pay:[[-12,30000,'Virement'],[-5,15000,'Espèces']],ex:[[-6,'Blanchisserie','Linge (forfait semaine)',1,2500]]});
+  mkRes({room:'305',c:'C12',a:-20,d:10,p:3,s:'En séjour',soc:'S01',orig:'Agence',ex:[[-9,'Blanchisserie','Linge (forfait)',1,3000]]});
+  mkRes({room:'105',c:'C14',a:-1,d:3,p:2,s:'En séjour',pay:[[-1,3000,'Espèces']]});
+  /* arrivées du jour */
+  mkRes({room:'106',c:'C04',a:0,d:2,p:2,s:'Confirmée',orig:'Téléphone',pay:[[-3,2600,'Paiement mobile']],cr:-6});
+  mkRes({room:'204',c:'C08',a:0,d:1,s:'Confirmée',cr:-1});
+  mkRes({room:'301',c:'C09',a:0,d:3,p:3,s:'Confirmée',soc:'S02',orig:'E-mail',cr:-9,acc:'Deux collaborateurs (noms à saisir à l’arrivée)'});
+  /* à venir */
+  mkRes({room:'107',c:'C13',a:2,d:5,s:'Confirmée',orig:'E-mail',cr:-2});
+  mkRes({room:'101',c:'C06',a:3,d:6,p:2,s:'Confirmée',orig:'Plateforme (saisie à la main)',cr:-4,pay:[[-4,2000,'Carte']]});
+  mkRes({room:'104',c:'C12',a:1,d:3,s:'Confirmée',orig:'Téléphone',cr:-1});
+  mkRes({room:'205',c:'C11',a:5,d:9,s:'Confirmée',soc:'S03',orig:'E-mail',cr:-3});
+  mkRes({room:'304',c:'C14',a:7,d:14,p:2,s:'Confirmée',orig:'Direct (accueil)',cr:-2,pay:[[-2,10000,'Virement'],[0,5000,'Espèces']]});
+  /* annulation et no-show */
+  mkRes({room:'204',c:'C03',a:2,d:4,s:'Annulée',cr:-8,ev:-1,pay:[[-8,2000,'Virement']],refund:[-1,'Virement']});
+  /* historique */
+  mkRes({room:'107',c:'C05',a:-3,d:-1,s:'No-show',pen:2600,cr:-8,pay:[[-8,2600,'Carte']]});
+  mkRes({room:'101',c:'C08',a:-9,d:-6,s:'Terminée',pay:[[-9,2000,'Espèces']],full:true,ex:[[-8,'Restaurant','Dîner',1,1400]]});
+  mkRes({room:'102',c:'C04',a:-8,d:-4,p:2,s:'Terminée',orig:'Téléphone',pay:[[-8,3000,'Carte']],full:true,ex:[[-6,'Minibar','Boissons',2,350]]});
+  mkRes({room:'201',c:'C09',a:-15,d:-10,s:'Terminée',soc:'S01',orig:'E-mail',ex:[[-12,'Transfert','Transfert aéroport',1,2500]]});
+  mkRes({room:'202',c:'C13',a:-27,d:-22,s:'Terminée',soc:'S02',orig:'E-mail'});
+  mkRes({room:'302',c:'C11',a:-20,d:-16,s:'Terminée',soc:'S03',orig:'E-mail'});
+  mkRes({room:'203',c:'C10',a:-7,d:-5,s:'Terminée',pay:[[-7,2000,'Espèces']],full:true,owe:2500,ex:[[-6,'Restaurant','Déjeuner',1,1800]]});
+  mkRes({room:'206',c:'C06',a:-12,d:-10,p:2,s:'Terminée',orig:'Plateforme (saisie à la main)',pay:[[-12,5000,'Carte']],full:true,owe:1050,ex:[[-11,'Minibar','Boissons',3,350]],avoir:[-10,1050,'Minibar facturé à tort (erreur de saisie)']});
+  mkRes({room:'106',c:'C12',a:-5,d:-3,s:'Terminée',orig:'Téléphone',pay:[[-5,1000,'Espèces']],full:true});
+  /* séjours terminés des semaines précédentes (profil d’occupation du mois) */
+  var sd=7,rnd=function(){sd=(Math.imul(sd,1103515245)+12345)&0x7fffffff;return sd/0x7fffffff};
+  var gl=['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11','C12','C13','C14'];
+  S.rooms.forEach(function(rm){
+    if(['303','305'].indexOf(rm.id)>=0)return;
+    var off=-40+Math.floor(rnd()*4);
+    while(off<-5){
+      var n=1+Math.floor(rnd()*5),a,d;off+=Math.floor(rnd()*3);a=off;d=off+n;off=d;
+      if(d>-1)break;
+      var arr=addDays(T,a),dep=addDays(T,d);
+      if(S.res.some(function(x){return x.room===rm.id&&x.statut!=='Annulée'&&x.arr<dep&&x.dep>arr}))continue;
+      mkRes({room:rm.id,c:gl[Math.floor(rnd()*gl.length)],a:a,d:d,p:1,s:'Terminée',full:true,orig:ORIG[Math.floor(rnd()*5)]})}});
+  /* règlement partiel de la société Mines (-6) */
+  op(addDays(T,-6),function(){paySoc('S01',addDays(T,-6),15000,'Virement','Virement société (fictif)')});
+  /* clôtures de caisse (jusqu’à avant-hier ; la veille reste à clôturer) */
+  op(addDays(T,-2),function(){
+    var days={};S.pays.forEach(function(p){if(p.date<=addDays(T,-2))days[p.date]=1});
+    Object.keys(days).sort().forEach(function(d,i){var c=caisseDay(d);var cnt=Math.max(0,c.by['Espèces']-(d===addDays(T,-3)?500:0));
+      S.caisse.push({id:uid('K'),date:d,attendu:c.by['Espèces'],compte:cnt,ecart:cnt-c.by['Espèces'],note:cnt!==c.by['Espèces']?'Écart constaté à la clôture (saisie fictive).':'',by:c.by,tot:c.tot})})});
+  ops.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.o-b.o});
+  ops.forEach(function(x){x.f()});
+  return S}
+
+/* ---------- persistance ---------- */
+function save(touch){
+  if(touch!==false)S.meta.touched=true;
+  try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false}}
+function isNum(x){return typeof x==='number'&&isFinite(x)&&x>=0}
+function isInt(x){return isNum(x)&&x%1===0}
+function validate(d){
+  if(!d||typeof d!=='object'||!d.meta||d.meta.v!==1)return 'version';
+  var arr=['types','rooms','clients','res','pays','invs','avoirs','caisse'];
+  for(var i=0;i<arr.length;i++)if(!Array.isArray(d[arr[i]]))return arr[i];
+  var P=d.param;if(!P||!d.seq||typeof d.seq!=='object')return 'param';
+  if(!isNum(P.tva)||P.tva>100||typeof P.hotel!=='string'||!Array.isArray(P.haute)||P.haute.some(function(m){return !(m>=1&&m<=12&&m%1===0)}))return 'param';
+  for(var j=0;j<arr.length;j++){var s={};for(var q=0;q<d[arr[j]].length;q++){var x=d[arr[j]][q];if(!x||typeof x.id!=='string'||s[x.id])return 'id '+arr[j];s[x.id]=1}}
+  var ok=function(a,id){return a.some(function(x){return x.id===id})};
+  var dt=function(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(parse(s))};
+  var a,k;
+  for(a=0;a<d.types.length;a++){var t=d.types[a];if(typeof t.nom!=='string'||!isInt(t.cap)||t.cap<1||!isInt(t.nb)||!isInt(t.nh)||!isInt(t.sb)||!isInt(t.sh)||!isInt(t.mb)||!isInt(t.mh))return 'type'}
+  for(a=0;a<d.rooms.length;a++){var rm=d.rooms[a];if(!ok(d.types,rm.type)||['Propre','À nettoyer','En cours'].indexOf(rm.menage)<0||!isInt(rm.etage))return 'chambre';if(rm.hs&&(!dt(rm.hs.du)||!dt(rm.hs.au)||rm.hs.au<rm.hs.du))return 'hs'}
+  for(a=0;a<d.clients.length;a++){var c=d.clients[a];if(typeof c.nom!=='string'||['Particulier','Société'].indexOf(c.type)<0)return 'client'}
+  var STT=['Confirmée','En séjour','Terminée','Annulée','No-show'];
+  for(a=0;a<d.res.length;a++){var r=d.res[a];
+    if(!ok(d.clients,r.client)||!ok(d.rooms,r.room)||!dt(r.arr)||!dt(r.dep)||r.dep<=r.arr||STT.indexOf(r.statut)<0||!isInt(r.total)||!isInt(r.pers)||r.pers<1||!Array.isArray(r.extras)||!Array.isArray(r.hist)||!isInt(r.penalite||0))return 'réservation';
+    if(r.payeur&&!ok(d.clients,r.payeur))return 'payeur';
+    for(k=0;k<r.extras.length;k++){var e=r.extras[k];if(!dt(e.date)||!isInt(e.qte)||e.qte<1||!isInt(e.pu))return 'extra'}}
+  for(a=0;a<d.res.length;a++){var r1=d.res[a];if(ACTIF.indexOf(r1.statut)<0)continue;
+    for(k=a+1;k<d.res.length;k++){var r2=d.res[k];if(ACTIF.indexOf(r2.statut)>=0&&r2.room===r1.room&&r2.arr<r1.dep&&r1.arr<r2.dep)return 'chevauchement'}}
+  var invIds={};
+  for(a=0;a<d.invs.length;a++){var iv=d.invs[a];if(!ok(d.res,iv.res)||!ok(d.clients,iv.payeur)||!dt(iv.date)||!Array.isArray(iv.lignes)||!isInt(iv.ht)||!isInt(iv.tva)||!isInt(iv.ttc)||iv.ttc!==iv.ht+iv.tva)return 'facture';
+    var ls=0;for(k=0;k<iv.lignes.length;k++){if(!isInt(iv.lignes[k].m))return 'ligne';ls+=iv.lignes[k].m}if(ls!==iv.ht)return 'facture somme';invIds[iv.id]=iv}
+  var cred={};
+  for(a=0;a<d.avoirs.length;a++){var av=d.avoirs[a];if(!invIds[av.inv]||!isInt(av.m)||av.m<1||!dt(av.date))return 'avoir';cred[av.inv]=(cred[av.inv]||0)+av.m}
+  for(var key in cred)if(cred[key]>invIds[key].ttc)return 'avoir trop élevé';
+  for(a=0;a<d.pays.length;a++){var p=d.pays[a];if(!dt(p.date)||typeof p.m!=='number'||!isFinite(p.m)||p.m%1||p.m===0||MODES.indexOf(p.mode)<0||!Array.isArray(p.alloc))return 'paiement';
+    if(p.res&&!ok(d.res,p.res))return 'paiement réservation';if(p.soc&&!ok(d.clients,p.soc))return 'paiement société';
+    var t2=0;for(k=0;k<p.alloc.length;k++){if(!invIds[p.alloc[k].inv]||!isInt(p.alloc[k].m))return 'alloc';t2+=p.alloc[k].m}
+    if(p.soc&&t2!==p.m)return 'alloc somme'}
+  for(a=0;a<d.caisse.length;a++){var cl=d.caisse[a];if(!dt(cl.date)||!isInt(cl.compte)||typeof cl.attendu!=='number')return 'caisse'}
+  return null}
+function load(){
+  var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storeOK=false}
+  if(raw){var d=null;try{d=JSON.parse(raw)}catch(e){}
+    var bad=validate(d);if(bad)return {error:bad};
+    S=d;if(!S.meta.touched&&S.meta.base!==today()){seed();save(false)}
+    return {}}
+  seed();save(false);return {}}
+function resetDemo(){try{localStorage.removeItem(KEY)}catch(e){}seed();save(false);UI={pv:'semaine',pd:null,fRes:'actives',q:'',fFac:'tous'};location.hash='#/';render();toast('Données de démonstration réinitialisées.')}
+
+/* ---------- interface : vues ---------- */
+function head(t,acts,back){return (back?'<a class="back" href="#/'+back[0]+'">'+ic('back','sm')+esc(back[1])+'</a>':'')+'<div class="topbar"><h1>'+esc(t)+'</h1>'+(acts?'<div class="btns">'+acts+'</div>':'')+'</div>'}
+function nf(){return head('Introuvable')+'<div class="card"><div class="empty"><div>Cet élément n’existe pas (ou plus).</div><a class="btn" href="#/">Retour au tableau de bord</a></div></div>'}
+function kpi(l,v,s,href,cls){return '<a class="kpi" href="#/'+href+'"><div class="l">'+esc(l)+'</div><div class="v '+(cls||'')+'">'+v+'</div><div class="s">'+s+'</div></a>'}
+function stBadge(s){return badge(s,{'Confirmée':'warn','En séjour':'ok','Annulée':'bad','No-show':'bad'}[s]||'')}
+var RST={'Libre':'ok','Occupée':'in','Réservée':'rs','À nettoyer':'cl','Hors service':'hs'};
+function rBadge(s){return badge(s,{'Libre':'ok','Réservée':'warn','À nettoyer':'warn','Hors service':'bad'}[s]||'')}
+function menBadge(m){return badge('Ménage : '+m.toLowerCase(),m==='Propre'?'ok':'warn')}
+function soldeB(v,okT){return v>0?'<b class="bad num">'+mru(v)+'</b>':v<0?'<b class="warn num">'+mru(-v)+' à rembourser</b>':'<span class="okc num">'+(okT||'Soldé')+'</span>'}
+function resLink(r){return lnk('reservation/'+r.id,r.no)}
+function roomLink(id){return lnk('chambre/'+id,'Ch. '+id,'pn lk')}
+function cliLink(id){return lnk('client/'+id,cnom(id),'pn lk')}
+function fdl(s){return s?fd(s):'—'}
+function dlab(s){var d=parse(s),J=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];return J[d.getUTCDay()]+' '+pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)}
+function etages(){var e={};S.rooms.forEach(function(r){e[r.etage]=1});return Object.keys(e).map(Number).sort(function(a,b){return a-b})}
+function roomsBy(e){return S.rooms.filter(function(r){return r.etage===e}).sort(function(a,b){return a.id<b.id?-1:1})}
+function roomOpt(rm){var t=typ(rm.type);return [rm.id,rm.id+' · '+t.nom+' · '+etLab(rm.etage)]}
+
+function occChart(){
+  var T=today(),days=[],i,d;
+  for(i=-6;i<=7;i++){d=addDays(T,i);var n=S.res.filter(function(r){return ['Confirmée','En séjour','Terminée'].indexOf(r.statut)>=0&&r.arr<=d&&effDep(r)>d}).length,av=availCount(d);days.push({d:d,n:n,av:av,p:av?Math.round(n*100/av):0})}
+  var W=640,bw=W/days.length,b='';
+  days.forEach(function(x,k){var h=Math.round(x.p*1.1),xx=Math.round(k*bw+8);
+    b+='<g><rect class="bar'+(x.d===T?' today':'')+'" x="'+xx+'" y="'+(125-h)+'" width="'+Math.round(bw-16)+'" height="'+h+'" rx="3"><title>'+fd(x.d)+' : '+x.n+' / '+x.av+' chambres ('+x.p+' %)</title></rect>'+
+     '<text x="'+Math.round(xx+(bw-16)/2)+'" y="'+(120-h)+'" text-anchor="middle">'+x.p+' %</text><text x="'+Math.round(xx+(bw-16)/2)+'" y="142" text-anchor="middle">'+x.d.slice(8)+'/'+x.d.slice(5,7)+'</text></g>'});
+  return '<div class="chart"><svg viewBox="0 0 '+W+' 150" role="img" aria-label="Occupation sur 14 jours">'+b+'</svg></div>'}
+
+function vDash(){
+  var st=stats(),T=st.T;
+  var h=head('Tableau de bord',btn('newRes','Nouvelle réservation',{c:'primary',i:'add'}));
+  h+='<div class="notice">Aujourd’hui : '+fd(T)+' · '+esc(S.param.hotel)+'. Chiffres calculés sur les données fictives ci-dessous (hébergement et extras, hors taxe).</div>';
+  h+='<div class="grid kpis">'+kpi('Occupation aujourd’hui',st.occ+' %',st.occNow+' / '+st.av+' chambres','chambres')+kpi('Arrivées du jour',st.arr.length,'à enregistrer','reservations')+kpi('Départs du jour',st.dep.length,'à régler et libérer','reservations')+
+   kpi('Chambres à nettoyer',st.clean.length,st.hs.length+' hors service','chambres/menage')+kpi('CA du jour',mru(st.caT),'nuitées + extras','facturation')+kpi('CA du mois',mru(st.caM),mlab(st.M),'facturation')+
+   kpi('ADR (mois)',mru(st.adr),'prix moyen par chambre vendue','')+kpi('RevPAR (mois)',mru(st.revpar),'occupation du mois : '+st.occM+' %','')+kpi('Encaissé du jour',mru(st.encT),'caisse du '+fd(T),'facturation/caisse')+
+   kpi('Impayés clients société',mru(st.impSoc),st.nSoc+' facture'+(st.nSoc>1?'s':'')+' · '+st.late.length+' en retard'+(st.impPar?' · particuliers : '+mru(st.impPar):''),'facturation/societes',st.impSoc?'bad':'')+'</div>';
+  var mv=function(list,kind){
+    if(!list.length)return '<div class="empty small">Aucun mouvement.</div>';
+    return '<div class="alerts">'+list.map(function(r){var rm=room(r.room);
+      return '<div class="al"><div class="tx"><b>'+esc(cnom(r.client))+' · ch. '+r.room+'</b><span>'+(kind==='a'?'Du '+fd(r.arr)+' au '+fd(r.dep)+' · '+r.pers+' pers. · '+(roomStatus(rm)==='À nettoyer'?'chambre pas encore prête':'chambre prête'):'Reste dû : '+(resSolde(r)>0?mru(resSolde(r)):'rien')+(payeurOf(r)!==r.client?' · facturé à '+esc(cnom(payeurOf(r))):''))+'</span></div>'+
+       '<a class="btn sm" href="#/reservation/'+r.id+'">Ouvrir</a>'+btn(kind==='a'?'checkin':'checkout',kind==='a'?'Check-in':'Check-out',{id:r.id,c:'sm primary'})+'</div>'}).join('')+'</div>'};
+  h+='<div class="grid two"><div class="card"><div class="card-h"><h2>Arrivées du jour</h2></div>'+mv(st.arr,'a')+'</div><div class="card"><div class="card-h"><h2>Départs du jour</h2></div>'+mv(st.dep,'d')+'</div></div><div class="sep"></div>';
+  var al=[];
+  st.unclosed.forEach(function(d){al.push(['warn','Caisse du '+fd(d)+' non clôturée','Des encaissements existent ce jour-là.','facturation/caisse'])});
+  st.late.forEach(function(i){al.push(['bad','Facture '+i.no+' en retard ('+esc(cnom(i.payeur))+')','Échéance le '+fd(invDue(i))+' · reste '+mru(invSolde(i)),'facture/'+i.id])});
+  S.res.filter(function(r){return r.statut==='En séjour'&&r.dep<T}).forEach(function(r){al.push(['bad','Départ dépassé : '+esc(cnom(r.client))+' (ch. '+r.room+')','Départ prévu le '+fd(r.dep),'reservation/'+r.id])});
+  st.hs.forEach(function(rm){al.push(['mute','Chambre '+rm.id+' hors service','Jusqu’au '+fd(rm.hs.au)+' ('+esc(rm.hs.motif)+')','chambre/'+rm.id])});
+  h+='<div class="grid two"><div class="card"><div class="card-h"><h2>Occupation sur 14 jours</h2><span class="sub">J−6 à J+7, réservations confirmées comprises</span></div>'+occChart()+'</div>'+
+   '<div class="card"><div class="card-h"><h2>À surveiller</h2></div>'+(al.length?'<div class="alerts">'+al.map(function(a){return '<a class="al" href="#/'+a[3]+'"><span class="ai '+a[0]+'">'+ic('warn')+'</span><span class="tx"><b>'+a[1]+'</b><span>'+a[2]+'</span></span></a>'}).join('')+'</div>':'<div class="empty small">Rien à signaler.</div>')+'</div></div>';
+  return h}
+
+/* ----- chambres ----- */
+function vChambres(tab){
+  var h=head('Chambres',btn('newRoom','Nouvelle chambre',{c:'primary',i:'add'}))+seg([['chambres','Plan par étage'],['chambres/menage','Ménage du jour'],['chambres/tarifs','Types et tarifs']],tab==='plan'?'chambres':'chambres/'+tab);
+  if(tab==='plan'){
+    var cnt={},T=today();S.rooms.forEach(function(rm){var s=roomStatus(rm);cnt[s]=(cnt[s]||0)+1});
+    h+='<div class="g-key">'+['Libre','Occupée','Réservée','À nettoyer','Hors service'].map(function(s){return '<span><i class="lg lg-'+RST[s]+'"></i>'+s+' : '+(cnt[s]||0)+'</span>'}).join('')+'</div>';
+    etages().forEach(function(e){
+      h+='<div class="card"><div class="card-h"><h2>'+etLab(e)+'</h2><span class="sub">'+roomsBy(e).length+' chambres</span></div><div class="rooms">'+roomsBy(e).map(function(rm){
+        var s=roomStatus(rm),t=typ(rm.type),ih=inHouse(rm.id),nx=S.res.filter(function(r){return r.room===rm.id&&r.statut==='Confirmée'&&r.arr>=T}).sort(function(a,b){return a.arr<b.arr?-1:1})[0];
+        var who=ih?esc(cnom(ih.client))+' · départ '+fd(ih.dep).slice(0,5):nx?'Arrivée '+fd(nx.arr).slice(0,5)+' · '+esc(cnom(nx.client)):s==='Hors service'?'Jusqu’au '+fd(rm.hs.au).slice(0,5):'';
+        return '<a class="rm rm-'+RST[s]+'" href="#/chambre/'+rm.id+'"><b>'+rm.id+'</b><span class="ty">'+esc(t.nom)+'</span><span class="sb">'+s+(rm.menage==='En cours'?' (ménage en cours)':'')+'</span><span class="who">'+who+'</span></a>'}).join('')+'</div></div>'});
+  }else if(tab==='menage'){
+    var T2=today(),tasks=S.rooms.filter(function(rm){return rm.menage!=='Propre'}).map(function(rm){
+      var arr=S.res.filter(function(r){return r.room===rm.id&&r.statut==='Confirmée'&&r.arr===T2})[0];return {rm:rm,arr:arr}}).sort(function(a,b){return (b.arr?1:0)-(a.arr?1:0)||(a.rm.id<b.rm.id?-1:1)});
+    h+='<div class="notice">Tâches du '+fd(T2)+'. Une chambre doit être « propre » pour un check-in ; le check-out la passe automatiquement « à nettoyer ».</div>';
+    h+='<div class="card"><div class="card-h"><h2>À nettoyer maintenant ('+tasks.length+')</h2></div>'+tbl([{h:'Chambre',first:1},{h:'Type'},{h:'Étage'},{h:'Contexte'},{h:'État'},{h:'',act:1,r:1}],tasks.map(function(t){var rm=t.rm,hs=isHs(rm,T2);
+      return [lnk('chambre/'+rm.id,'Chambre '+rm.id),esc(typ(rm.type).nom),etLab(rm.etage),hs?'Hors service':t.arr?'<b class="bad">Arrivée aujourd’hui : '+esc(cnom(t.arr.client))+' (priorité)</b>':'Libre',menBadge(rm.menage),
+        '<div class="acts">'+(rm.menage==='À nettoyer'?btn('mn','Commencer',{id:rm.id,v:'En cours',c:'sm'}):'')+btn('mn','Marquer propre',{id:rm.id,v:'Propre',c:'sm primary',i:'check'})+'</div>']}),{empty:'Toutes les chambres sont propres.'})+'</div><div class="sep"></div>';
+    var dep=S.res.filter(function(r){return r.statut==='En séjour'&&r.dep<=T2});
+    h+='<div class="card"><div class="card-h"><h2>Départs prévus aujourd’hui ('+dep.length+')</h2><span class="sub">À nettoyer après le check-out</span></div>'+tbl([{h:'Chambre',first:1},{h:'Client'},{h:'Départ'},{h:'',act:1,r:1}],dep.map(function(r){return [roomLink(r.room),esc(cnom(r.client)),fd(r.dep),'<a class="btn sm" href="#/reservation/'+r.id+'">Ouvrir</a>']}),{empty:'Aucun départ aujourd’hui.'})+'</div>';
+  }else{
+    h+='<div class="notice">Tarifs fictifs en MRU, par chambre. Saison haute : mois '+S.param.haute.join(', ')+' (selon le mois d’arrivée). 0 = non proposé. Le tarif semaine ou mois ne s’applique qu’à partir de 7 ou 30 nuits, et jamais au-dessus du prix à la nuitée.</div>';
+    h+='<div class="card">'+tbl([{h:'Type',first:1},{h:'Capacité',r:1},{h:'Nuit basse',r:1},{h:'Nuit haute',r:1},{h:'Semaine basse',r:1},{h:'Semaine haute',r:1},{h:'Mois bas',r:1},{h:'Mois haut',r:1},{h:'Chambres',r:1},{h:'',act:1,r:1}],S.types.map(function(t){
+      return ['<b>'+esc(t.nom)+'</b>',t.cap+' pers.',fmt(t.nb),fmt(t.nh),t.sb?fmt(t.sb):'—',t.sh?fmt(t.sh):'—',t.mb?fmt(t.mb):'—',t.mh?fmt(t.mh):'—',S.rooms.filter(function(r){return r.type===t.id}).length,btn('editType','Modifier',{id:t.id,c:'sm text'})]}))+'</div>'}
+  return h}
+function vChambre(id){
+  var rm=room(id);if(!rm)return nf();var t=typ(rm.type),s=roomStatus(rm),T=today();
+  var h=head('Chambre '+rm.id,btn('editRoom','Modifier',{id:rm.id,i:'edit'})+(isHs(rm,T)||rm.hs?btn('endHs','Remettre en service',{id:rm.id}):btn('hs','Mettre hors service',{id:rm.id,c:'danger'}))+btn('newResRoom','Réserver',{id:rm.id,c:'primary',i:'add'}),['chambres','Chambres']);
+  h+='<div class="card"><div class="badges">'+rBadge(s)+menBadge(rm.menage)+'</div><div class="sep"></div><div class="info"><div><span>Type</span><b>'+esc(t.nom)+'</b></div><div><span>Étage</span><b>'+etLab(rm.etage)+'</b></div><div><span>Capacité</span><b>'+t.cap+' personnes</b></div>'+
+   '<div><span>Nuit (basse / haute)</span><b>'+mru(t.nb)+' / '+mru(t.nh)+'</b></div>'+(t.sb||t.mb?'<div><span>Semaine / mois (basse saison)</span><b>'+(t.sb?mru(t.sb):'—')+' / '+(t.mb?mru(t.mb):'—')+'</b></div>':'')+
+   (rm.hs?'<div><span>Hors service</span><b>Du '+fd(rm.hs.du)+' au '+fd(rm.hs.au)+' ('+esc(rm.hs.motif)+')</b></div>':'')+(rm.note?'<div><span>Note</span><b>'+esc(rm.note)+'</b></div>':'')+'</div>'+
+   '<div class="sep"></div><div class="btns">'+(rm.menage!=='À nettoyer'?btn('mn','Marquer à nettoyer',{id:rm.id,v:'À nettoyer',c:'sm'}):'')+(rm.menage!=='En cours'?btn('mn','Ménage en cours',{id:rm.id,v:'En cours',c:'sm'}):'')+(rm.menage!=='Propre'?btn('mn','Marquer propre',{id:rm.id,v:'Propre',c:'sm primary'}):'')+'</div></div><div class="sep"></div>';
+  var rs=S.res.filter(function(r){return r.room===rm.id}).sort(function(a,b){return a.arr<b.arr?1:-1});
+  h+='<div class="card"><div class="card-h"><h2>Réservations de la chambre</h2></div>'+tbl([{h:'N°',first:1},{h:'Client'},{h:'Arrivée'},{h:'Départ'},{h:'Statut'}],rs.map(function(r){return [resLink(r),cliLink(r.client),fd(r.arr),fd(r.dep),stBadge(r.statut)]}),{empty:'Aucune réservation.'})+'</div>';
+  return h}
+
+/* ----- planning ----- */
+function weekStart(d){var w=parse(d).getUTCDay();return addDays(d,-((w+6)%7))}
+function vPlanning(){
+  var T=today(),pd=UI.pd||T,pv=UI.pv;
+  var h=head('Planning des chambres',btn('newRes','Nouvelle réservation',{c:'primary',i:'add'}));
+  var step=pv==='jour'?1:7,start=pv==='jour'?pd:weekStart(pd);
+  h+='<div class="card"><div class="filters"><div class="seg" style="margin:0">'+['jour','semaine'].map(function(v){return '<button type="button" class="'+(pv===v?'on':'')+'" data-a="pv" data-v="'+v+'">Vue '+v+'</button>'}).join('')+'</div>'+
+   '<div class="btns"><button class="btn mn" type="button" data-a="pshift" data-v="-'+step+'" aria-label="Précédent">‹</button><button class="btn" type="button" data-a="ptoday">Aujourd’hui</button><button class="btn mn" type="button" data-a="pshift" data-v="'+step+'" aria-label="Suivant">›</button></div>'+
+   '<div class="field" style="max-width:190px"><label for="pdate">Aller à la date</label><input class="inp" type="date" id="pdate" value="'+pd+'"></div></div>';
+  if(pv==='jour'){
+    h+='<p class="small muted" style="margin:0 0 10px">Nuit du '+fd(pd)+' ('+dlab(pd)+')</p>';
+    var rows=[];
+    etages().forEach(function(e){rows.push({sub:etLab(e)});roomsBy(e).forEach(function(rm){
+      var r=occRes(rm.id,pd),arr=S.res.filter(function(x){return x.room===rm.id&&ACTIF.indexOf(x.statut)>=0&&x.arr===pd})[0],dp=S.res.filter(function(x){return x.room===rm.id&&ACTIF.indexOf(x.statut)>=0&&x.dep===pd})[0];
+      var st=isHs(rm,pd)?badge('Hors service','bad'):r?badge('Occupée','ok'):badge('Libre');
+      rows.push({rm:rm,cells:['<b>'+rm.id+'</b> <span class="muted small">'+esc(typ(rm.type).nom)+'</span>',st,r?cliLink(r.client)+(r.arr===pd?' <span class="pill">arrive</span>':''):(dp?'<span class="muted">libre après le départ de '+esc(cnom(dp.client))+'</span>':'—'),r?fd(r.arr)+' → '+fd(r.dep):'—',
+        (dp&&(!r||r.id!==dp.id)?'<span class="pill">départ '+esc(cnom(dp.client).split(' ')[0])+'</span> ':'')+(r?'<a class="btn sm" href="#/reservation/'+r.id+'">Ouvrir</a>':(!isHs(rm,pd)&&pd>=T?btn('newResAt','Réserver',{id:rm.id,v:pd,c:'sm primary'}):''))]})})});
+    h+='<table class="rt wide"><thead><tr><th>Chambre</th><th>État de la nuit</th><th>Client</th><th>Séjour</th><th></th></tr></thead><tbody>'+rows.map(function(x){
+      if(x.sub)return '<tr class="sub"><td colspan="5">'+x.sub+'</td></tr>';
+      var lb=['Chambre','État de la nuit','Client','Séjour',''];
+      return '<tr>'+x.cells.map(function(c,i){return '<td data-label="'+lb[i]+'" class="'+(i===0?'first':i===4?'act':'')+'">'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  }else{
+    var days=[],i;for(i=0;i<7;i++)days.push(addDays(start,i));
+    var end=days[6];
+    h+='<p class="small muted" style="margin:0 0 10px">Semaine du '+fd(start)+' au '+fd(end)+'. Une barre = les nuits du séjour (départ le matin du jour suivant).</p><div class="scroll plw"><table class="pl"><thead><tr><th class="pl-r">Chambre</th>'+days.map(function(d){return '<th class="'+(d===T?'tod':'')+'">'+dlab(d)+'</th>'}).join('')+'</tr></thead><tbody>';
+    etages().forEach(function(e){
+      h+='<tr class="sub"><td colspan="8">'+etLab(e)+'</td></tr>';
+      roomsBy(e).forEach(function(rm){
+        h+='<tr><th class="pl-r" scope="row"><a href="#/chambre/'+rm.id+'">'+rm.id+'</a> <span class="muted small">'+esc(typ(rm.type).nom)+'</span></th>';
+        var k=0;
+        while(k<7){var d=days[k],r=S.res.filter(function(x){return x.room===rm.id&&['Confirmée','En séjour','Terminée'].indexOf(x.statut)>=0&&x.arr<=d&&effDep(x)>d})[0];
+          if(r){var ed=effDep(r),span=Math.min(7-k,diff(ed,d));
+            h+='<td colspan="'+span+'" class="'+(d===T?'tod':'')+'"><a class="pl-b pl-'+({'Confirmée':'c','En séjour':'s','Terminée':'t'}[r.statut])+'" href="#/reservation/'+r.id+'" title="'+esc(r.no+' · '+cnom(r.client)+' · '+fd(r.arr)+' → '+fd(r.dep)+' · '+r.statut)+'">'+esc(cnom(r.client))+'<small>'+r.statut+'</small></a></td>';k+=span;continue}
+          if(isHs(rm,d)){h+='<td class="pl-hs'+(d===T?' tod':'')+'">HS</td>'}
+          else h+='<td class="'+(d===T?'tod':'')+'">'+(d>=T?'<button class="pl-add" type="button" data-a="newResAt" data-id="'+rm.id+'" data-v="'+d+'" aria-label="Réserver la chambre '+rm.id+' le '+fd(d)+'">+</button>':'')+'</td>';
+          k++}
+        h+='</tr>'})});
+    h+='</tbody></table></div><div class="g-key" style="margin-top:10px"><span><i class="lg lg-rs"></i>Confirmée</span><span><i class="lg lg-in"></i>En séjour</span><span><i class="lg lg-t"></i>Terminée</span><span><i class="lg lg-hs"></i>Hors service (HS)</span></div>'}
+  return h+'</div>'}
+
+/* ----- réservations ----- */
+function resRows(){
+  var q=(UI.q||'').trim().toLowerCase(),f=UI.fRes;
+  var L=S.res.filter(function(r){
+    if(f==='actives'&&ACTIF.indexOf(r.statut)<0)return false;if(f!=='actives'&&f!=='tous'&&r.statut!==f)return false;
+    if(q){var hay=(r.no+' '+cnom(r.client)+' '+r.room+' '+cnom(payeurOf(r))).toLowerCase();if(hay.indexOf(q)<0)return false}return true}).sort(function(a,b){return a.arr<b.arr?(f==='actives'?-1:1):a.arr>b.arr?(f==='actives'?1:-1):0});
+  return tbl([{h:'N°',first:1},{h:'Client'},{h:'Chambre'},{h:'Arrivée'},{h:'Départ'},{h:'Nuits',r:1},{h:'Statut'},{h:'Solde',r:1}],L.map(function(r){
+    return [resLink(r),cliLink(r.client)+(payeurOf(r)!==r.client?'<div class="ps">Facturé à '+esc(cnom(payeurOf(r)))+'</div>':''),roomLink(r.room),fd(r.arr),fd(r.dep),isPen(r)?'—':nights(r),stBadge(r.statut),(isPen(r)&&!invOf(r))?'—':soldeB(resSolde(r))]}),{empty:'Aucune réservation ne correspond.'})}
+function vResList(){
+  return head('Réservations',btn('newRes','Nouvelle réservation',{c:'primary',i:'add'}))+'<div class="card"><div class="filters"><div class="field"><label for="fres">Statut</label>'+sel('fres',[['actives','Actives (confirmées et en séjour)'],['tous','Toutes'],['Confirmée','Confirmées'],['En séjour','En séjour'],['Terminée','Terminées'],['Annulée','Annulées'],['No-show','No-show']],UI.fRes)+'</div>'+
+   '<div class="field"><label for="qres">Recherche (n°, client, chambre)</label><input class="inp" id="qres" type="search" value="'+esc(UI.q)+'" autocomplete="off"></div></div><div id="resList">'+resRows()+'</div></div>'}
+
+function policeMissing(c){var m=[];[['nat','nationalité'],['naiss','date de naissance'],['prof','profession'],['adresse','domicile'],['piece','type de pièce d’identité'],['pieceNo','numéro de pièce']].forEach(function(f){if(!c[f[0]])m.push(f[1])});return m}
+function vRes(id){
+  var r=byId(S.res,id);if(!r)return nf();
+  var c=cli(r.client),rm=room(r.room),b=billNow(r),inv=b.inv,T=today(),sd=resSolde(r),pen=isPen(r);
+  var acts='';
+  if(r.statut==='Confirmée'){acts+=btn('checkin','Check-in',{id:r.id,c:'primary',i:'check'})+btn('pay','Encaisser un acompte',{id:r.id,i:'cash'})+btn('editRes','Modifier',{id:r.id,i:'edit'})+btn('cancel','Annuler',{id:r.id,c:'danger'})+(r.arr<=T?btn('noshow','No-show',{id:r.id,c:'danger'}):'')}
+  if(r.statut==='En séjour'){acts+=btn('checkout','Check-out',{id:r.id,c:'primary',i:'check'})+btn('extra','Ajouter un extra',{id:r.id,i:'add'})+btn('pay','Encaisser',{id:r.id,i:'cash'})+btn('prolong','Prolonger',{id:r.id})}
+  if((r.statut==='Terminée'||pen)&&inv&&sd>0)acts+=btn('pay','Encaisser',{id:r.id,c:'primary',i:'cash'});
+  if(inv&&sd<0)acts+=btn('refund','Rembourser',{id:r.id,c:'primary'});
+  var h=head('Réservation '+r.no,acts,['reservations','Réservations']);
+  h+='<div class="card"><div class="badges">'+stBadge(r.statut)+(r.statut==='En séjour'&&r.dep<T?badge('Départ dépassé','bad'):'')+(inv?badge('Facture '+inv.no,'ok'):'')+'</div><div class="sep"></div><div class="info">'+
+   '<div><span>Client</span><b>'+cliLink(r.client)+'</b></div><div><span>Chambre</span><b>'+roomLink(r.room)+' · '+esc(typ(rm.type).nom)+'</b></div><div><span>Personnes</span><b>'+r.pers+(r.acc?' ('+esc(r.acc)+')':'')+'</b></div>'+
+   '<div><span>Arrivée</span><b>'+fd(r.arr)+' (à partir de '+esc(S.param.heureIn)+')</b></div><div><span>Départ</span><b>'+fd(r.dep)+' (avant '+esc(S.param.heureOut)+')</b></div><div><span>Nuits</span><b>'+nights(r)+'</b></div>'+
+   '<div><span>Origine</span><b>'+esc(r.orig)+'</b></div><div><span>Facturation</span><b>'+(payeurOf(r)!==r.client?'Sur compte : '+cliLink(payeurOf(r)):'Le client')+'</b></div><div><span>Hébergement</span><b>'+mru(r.total)+'</b></div>'+
+   '<div><span>Venant de / allant à</span><b>'+esc(r.venant||'—')+' / '+esc(r.allant||'—')+'</b></div>'+(r.note?'<div><span>Note</span><b>'+esc(r.note)+'</b></div>':'')+'<div><span>Check-in / check-out</span><b>'+fdl(r.ci)+' / '+fdl(r.co)+'</b></div></div>'+
+   '<div class="sep"></div><div class="btns"><a class="btn sm" href="#/doc/confirmation/'+r.id+'">'+ic('doc','sm')+'Confirmation A4</a><a class="btn sm" href="#/doc/police/'+r.id+'">'+ic('doc','sm')+'Fiche de police A4</a><a class="btn sm" href="#/doc/note/'+r.id+'">'+ic('doc','sm')+'Note de séjour A4</a>'+(inv?'<a class="btn sm" href="#/doc/facture/'+inv.id+'">'+ic('doc','sm')+'Facture A4</a>':'')+'</div></div><div class="sep"></div>';
+  /* note de séjour */
+  var L=inv?inv.lignes:lignesOf(r),ex=r.extras;
+  h+='<div class="card"><div class="card-h"><h2>'+(inv?'Facture '+esc(inv.no):'Note de séjour')+'</h2><span class="sub">'+(inv?'Établie le '+fd(inv.date)+' (lignes figées)':'Provisoire, jusqu’au check-out')+'</span></div>';
+  if(inv)h+=tbl([{h:'Désignation',first:1},{h:'Qté',r:1},{h:'Prix unitaire',r:1},{h:'Montant',r:1}],L.map(function(l){return [esc(l.lib),l.qte,mru(l.pu),mru(l.m)]}));
+  else{h+=tbl([{h:'Désignation',first:1},{h:'Qté',r:1},{h:'Prix unitaire',r:1},{h:'Montant',r:1},{h:'',act:1,r:1}],(pen?L:[L[0]]).map(function(l){return [esc(l.lib),l.qte,mru(l.pu),mru(l.m),'']}).concat(pen?[]:ex.map(function(x){
+      return [(x.void?'<s>':'')+esc(x.cat+' – '+x.lib+' ('+fd(x.date)+')')+(x.void?'</s> <span class="pill">annulée</span>':''),x.qte,mru(x.pu),x.void?'<s>'+mru(x.qte*x.pu)+'</s>':mru(x.qte*x.pu),(!x.void&&r.statut==='En séjour')?btn('voidExtra','Annuler la ligne',{id:r.id,id2:x.id,c:'sm text danger'}):'']})))}
+  h+='<div class="sep"></div><div class="info"><div><span>Total hors taxe</span><b>'+mru(b.ht)+'</b></div><div><span>TVA ('+(inv?inv.tvaPct:S.param.tva)+' %)</span><b>'+mru(b.tva)+'</b></div><div><span>Total à payer (TTC)</span><b>'+mru(b.ttc)+'</b></div>';
+  if(inv&&avoirsOf(inv).length)h+='<div><span>Avoirs</span><b>− '+mru(sum(avoirsOf(inv),function(a){return a.m}))+'</b></div>';
+  h+='<div><span>'+(sd<0?'Trop-perçu':'Reste dû')+'</span><b>'+soldeB(sd)+'</b></div></div>';
+  var pays=S.pays.filter(function(p){return p.res===r.id}).sort(function(a,b){return a.date<b.date?-1:1});
+  h+='<div class="sep"></div><h3>Paiements</h3>'+tbl([{h:'Date',first:1},{h:'N°'},{h:'Type'},{h:'Mode'},{h:'Montant',r:1},{h:'',act:1,r:1}],pays.map(function(p){return [fd(p.date),esc(p.no),esc(p.type),esc(p.mode),'<span class="num">'+(p.m<0?'− '+mru(-p.m):mru(p.m))+'</span>','<a class="btn sm text" href="#/doc/recu/'+p.id+'">Reçu A4</a>']}),{empty:'Aucun paiement enregistré.'})+'</div><div class="sep"></div>';
+  /* police */
+  var miss=policeMissing(c);
+  h+='<div class="grid two"><div class="card"><div class="card-h"><h2>Fiche de police</h2></div>'+(miss.length?'<div class="notice warn">Fiche incomplète : '+miss.join(', ')+'. <a href="#/client/'+c.id+'">Compléter la fiche client</a>.</div>':'<div class="notice">Fiche de police prête à imprimer. L’établissement reste responsable de sa transmission.</div>')+'<a class="btn" href="#/doc/police/'+r.id+'">'+ic('print','sm')+'Voir la fiche A4</a></div>'+
+   '<div class="card"><div class="card-h"><h2>Historique</h2></div><div class="alerts">'+r.hist.slice().reverse().map(function(x){return '<div class="arow"><span>'+esc(x.t)+'</span><span class="muted small num">'+fd(x.d)+'</span></div>'}).join('')+'</div></div></div>';
+  return h}
+
+/* ----- clients ----- */
+function cliRows(tab){
+  var q=(UI.qc||'').trim().toLowerCase();
+  var L=S.clients.filter(function(c){return c.type===(tab==='societes'?'Société':'Particulier')&&(!q||(c.nom+' '+(c.tel||'')+' '+(c.email||'')).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return a.nom.localeCompare(b.nom,'fr')});
+  if(tab==='societes')return tbl([{h:'Société',first:1},{h:'Contact'},{h:'Échéance'},{h:'Factures',r:1},{h:'Dû',r:1}],L.map(function(c){return [lnk('client/'+c.id,c.nom),esc(c.contact||'—'),(c.terme||0)+' jours',socInvs(c.id).length,soldeB(socDue(c.id),'Rien')]}),{empty:'Aucune société.'});
+  return tbl([{h:'Client',first:1},{h:'Nationalité'},{h:'Téléphone'},{h:'Séjours',r:1},{h:'Fiche de police'}],L.map(function(c){var m=policeMissing(c);
+    return [lnk('client/'+c.id,c.nom),esc(c.nat||'—'),esc(c.tel||'—'),S.res.filter(function(r){return r.client===c.id&&['Terminée','En séjour'].indexOf(r.statut)>=0}).length,m.length?badge('Incomplète','warn'):badge('Complète','ok')]}),{empty:'Aucun client.'})}
+function vClients(tab){
+  var h=head('Clients',btn('newClient','Nouveau client',{c:'primary',i:'add'})+btn('newSoc','Nouvelle société'))+seg([['clients','Particuliers'],['clients/societes','Sociétés (compte)']],tab==='societes'?'clients/societes':'clients');
+  return h+'<div class="card"><div class="filters"><div class="field"><label for="qcli">Recherche</label><input class="inp" id="qcli" type="search" value="'+esc(UI.qc||'')+'" autocomplete="off"></div></div><div id="cliList" data-tab="'+tab+'">'+cliRows(tab)+'</div></div>'}
+function vClient(id){
+  var c=cli(id);if(!c)return nf();
+  var h=head(c.nom,btn('editClient','Modifier',{id:c.id,i:'edit'}),['clients'+(c.type==='Société'?'/societes':''),'Clients']);
+  var rs=S.res.filter(function(r){return r.client===c.id||r.payeur===c.id}).sort(function(a,b){return a.arr<b.arr?1:-1});
+  if(c.type==='Particulier'){
+    var m=policeMissing(c);
+    h+='<div class="card"><div class="info"><div><span>Téléphone</span><b>'+esc(c.tel||'—')+'</b></div><div><span>E-mail</span><b>'+esc(c.email||'—')+'</b></div><div><span>Nationalité</span><b>'+esc(c.nat||'—')+'</b></div>'+
+     '<div><span>Né(e) le / à</span><b>'+fdl(c.naiss)+' / '+esc(c.lieuN||'—')+'</b></div><div><span>Profession</span><b>'+esc(c.prof||'—')+'</b></div><div><span>Domicile</span><b>'+esc(c.adresse||'—')+'</b></div>'+
+     '<div><span>Pièce d’identité</span><b>'+esc(c.piece||'—')+' '+esc(c.pieceNo||'')+'</b></div><div><span>Délivrance</span><b>'+esc(c.pieceInfo||'—')+'</b></div><div><span>Fiche de police</span><b>'+(m.length?'Incomplète : '+m.join(', '):'Complète')+'</b></div></div></div><div class="sep"></div>';
+  }else{
+    var inv=socInvs(c.id);
+    h+='<div class="card"><div class="info"><div><span>Contact</span><b>'+esc(c.contact||'—')+'</b></div><div><span>Téléphone</span><b>'+esc(c.tel||'—')+'</b></div><div><span>E-mail</span><b>'+esc(c.email||'—')+'</b></div>'+
+     '<div><span>Adresse</span><b>'+esc(c.adresse||'—')+'</b></div><div><span>NIF (fictif)</span><b>'+esc(c.nif||'—')+'</b></div><div><span>Échéance de paiement</span><b>'+(c.terme||0)+' jours</b></div><div><span>Dû à ce jour</span><b>'+soldeB(socDue(c.id),'Rien')+'</b></div></div><div class="sep"></div><div class="btns">'+btn('socpay','Enregistrer un règlement',{id:c.id,c:'primary',i:'cash'})+'<a class="btn" href="#/doc/releve/'+c.id+'">'+ic('doc','sm')+'Relevé A4</a></div></div><div class="sep"></div>'+
+     '<div class="card"><div class="card-h"><h2>Factures sur compte</h2></div>'+tbl([{h:'Facture',first:1},{h:'Date'},{h:'Échéance'},{h:'Séjour'},{h:'TTC',r:1},{h:'Reste dû',r:1}],inv.map(function(i){var r=resByInv(i);return [lnk('facture/'+i.id,i.no),fd(i.date),fd(invDue(i)),r?esc(cnom(r.client))+' (ch. '+r.room+')':'',mru(i.ttc),soldeB(invSolde(i))]}),{empty:'Aucune facture.'})+'</div><div class="sep"></div>';
+    var rg=S.pays.filter(function(p){return p.soc===c.id}).sort(function(a,b){return a.date<b.date?1:-1});
+    h+='<div class="card"><div class="card-h"><h2>Règlements reçus</h2></div>'+tbl([{h:'Date',first:1},{h:'N°'},{h:'Mode'},{h:'Montant',r:1},{h:'',act:1,r:1}],rg.map(function(p){return [fd(p.date),esc(p.no),esc(p.mode),mru(p.m),'<a class="btn sm text" href="#/doc/recu/'+p.id+'">Reçu A4</a>']}),{empty:'Aucun règlement.'})+'</div><div class="sep"></div>'}
+  h+='<div class="card"><div class="card-h"><h2>Séjours</h2></div>'+tbl([{h:'N°',first:1},{h:'Client'},{h:'Chambre'},{h:'Arrivée'},{h:'Départ'},{h:'Statut'}],rs.map(function(r){return [resLink(r),cliLink(r.client),roomLink(r.room),fd(r.arr),fd(r.dep),stBadge(r.statut)]}),{empty:'Aucun séjour.'})+'</div>';
+  return h}
+
+/* ----- facturation ----- */
+function vFact(tab){
+  var T=today();
+  var h=head('Facturation',btn('pay','Enregistrer un encaissement',{c:'primary',i:'cash'}))+seg([['facturation','Factures'],['facturation/encaissements','Encaissements'],['facturation/avoirs','Avoirs'],['facturation/societes','Comptes société'],['facturation/caisse','Clôture de caisse']],tab==='factures'?'facturation':'facturation/'+tab);
+  if(tab==='factures'){
+    var f=UI.fFac,L=S.invs.slice().sort(function(a,b){return a.no<b.no?1:-1}).filter(function(i){var s=invSolde(i);return f==='tous'||(f==='impayees'&&s>0)||(f==='soldees'&&s<=0)});
+    h+='<div class="card"><div class="filters"><div class="field"><label for="ffac">Afficher</label>'+sel('ffac',[['tous','Toutes les factures'],['impayees','Impayées'],['soldees','Soldées']],f)+'</div></div>'+
+     tbl([{h:'Facture',first:1},{h:'Date'},{h:'Facturé à'},{h:'Séjour'},{h:'TTC',r:1},{h:'Avoirs',r:1},{h:'Encaissé',r:1},{h:'Solde',r:1}],L.map(function(i){var r=resByInv(i),av=sum(avoirsOf(i),function(a){return a.m});
+      return [lnk('facture/'+i.id,i.no),fd(i.date),cliLink(i.payeur),r?resLink(r):'',mru(i.ttc),av?'− '+mru(av):'—',mru(invPaid(i)),soldeB(invSolde(i))]}),{empty:'Aucune facture.'})+'</div>';
+  }else if(tab==='encaissements'){
+    var P=S.pays.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:a.no<b.no?1:-1});
+    h+='<div class="card">'+tbl([{h:'Date',first:1},{h:'N°'},{h:'Type'},{h:'Mode'},{h:'Client / réservation'},{h:'Montant',r:1},{h:'',act:1,r:1}],P.map(function(p){var r=p.res?byId(S.res,p.res):null;
+      return [fd(p.date),esc(p.no),esc(p.type),esc(p.mode),p.soc?cliLink(p.soc)+' <span class="muted small">(compte)</span>':r?resLink(r)+' · '+esc(cnom(r.client)):'',(p.m<0?'<span class="warn num">− '+mru(-p.m)+'</span>':'<span class="num">'+mru(p.m)+'</span>'),'<a class="btn sm text" href="#/doc/recu/'+p.id+'">Reçu A4</a>']}),{empty:'Aucun encaissement.'})+'</div>';
+  }else if(tab==='avoirs'){
+    h+='<div class="card">'+tbl([{h:'Avoir',first:1},{h:'Date'},{h:'Facture'},{h:'Motif'},{h:'Montant',r:1},{h:'',act:1,r:1}],S.avoirs.slice().sort(function(a,b){return a.no<b.no?1:-1}).map(function(a){var i=byId(S.invs,a.inv);
+      return [esc(a.no),fd(a.date),lnk('facture/'+i.id,i.no),esc(a.motif),mru(a.m),'<a class="btn sm text" href="#/doc/avoir/'+a.id+'">Avoir A4</a>']}),{empty:'Aucun avoir. Un avoir se crée depuis la fiche d’une facture.'})+'</div>';
+  }else if(tab==='societes'){
+    var soc=S.clients.filter(function(c){return c.type==='Société'});
+    h+='<div class="card">'+tbl([{h:'Société',first:1},{h:'Échéance'},{h:'Facturé',r:1},{h:'Encaissé',r:1},{h:'Dû',r:1},{h:'En retard',r:1},{h:'',act:1,r:1}],soc.map(function(c){var iv=socInvs(c.id),late=sum(iv.filter(function(i){return invSolde(i)>0&&invDue(i)<T}),invSolde);
+      return [lnk('client/'+c.id,c.nom),(c.terme||0)+' j',mru(sum(iv,invNet)),mru(sum(iv,invPaid)),soldeB(socDue(c.id),'Rien'),late?'<b class="bad num">'+mru(late)+'</b>':'—','<div class="acts">'+btn('socpay','Règlement',{id:c.id,c:'sm'})+'<a class="btn sm text" href="#/doc/releve/'+c.id+'">Relevé A4</a></div>']}),{empty:'Aucune société.'})+'</div>';
+  }else{
+    var d=UI.cd||T,cd=caisseDay(d),cl=S.caisse.filter(function(x){return x.date===d})[0];
+    h+='<div class="card"><div class="filters"><div class="field" style="max-width:200px"><label for="cdate">Journée</label><input class="inp" type="date" id="cdate" value="'+d+'" max="'+T+'"></div></div>'+
+     '<div class="info"><div><span>Espèces</span><b>'+mru(cd.by['Espèces'])+'</b></div><div><span>Virement</span><b>'+mru(cd.by['Virement'])+'</b></div><div><span>Carte</span><b>'+mru(cd.by['Carte'])+'</b></div><div><span>Paiement mobile</span><b>'+mru(cd.by['Paiement mobile'])+'</b></div><div><span>Total de la journée</span><b>'+mru(cd.tot)+'</b></div>'+
+     '<div><span>État</span><b>'+(cl?'Clôturée : espèces comptées '+mru(cl.compte)+', écart '+(cl.ecart>0?'+':'')+fmt(cl.ecart)+' MRU':'Ouverte')+'</b></div></div><div class="sep"></div>'+
+     '<div class="btns">'+(cl?'':btn('cloture','Clôturer la journée',{id:d,c:'primary',i:'check'}))+'<a class="btn" href="#/doc/caisse/'+d+'">'+ic('doc','sm')+'Rapport de caisse A4</a></div></div><div class="sep"></div>'+
+     '<div class="card"><div class="card-h"><h2>Mouvements du '+fd(d)+'</h2></div>'+tbl([{h:'N°',first:1},{h:'Type'},{h:'Mode'},{h:'Origine'},{h:'Montant',r:1}],cd.P.map(function(p){var r=p.res?byId(S.res,p.res):null;return [esc(p.no),esc(p.type),esc(p.mode),p.soc?esc(cnom(p.soc))+' (compte)':r?esc(r.no+' · '+cnom(r.client)):'',(p.m<0?'− '+mru(-p.m):mru(p.m))]}),{empty:'Aucun mouvement ce jour.'})+'</div><div class="sep"></div>'+
+     '<div class="card"><div class="card-h"><h2>Journées clôturées</h2></div>'+tbl([{h:'Date',first:1},{h:'Attendu (espèces)',r:1},{h:'Compté',r:1},{h:'Écart',r:1},{h:'Remarque'}],S.caisse.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,12).map(function(x){return [fd(x.date),mru(x.attendu),mru(x.compte),(x.ecart?'<b class="'+(x.ecart<0?'bad':'warn')+' num">'+(x.ecart>0?'+':'')+fmt(x.ecart)+'</b>':'0'),esc(x.note||'—')]}),{empty:'Aucune clôture.'})+'</div>'}
+  return h}
+function vFacture(id){
+  var i=byId(S.invs,id);if(!i)return nf();
+  var r=resByInv(i),sd=invSolde(i),av=avoirsOf(i);
+  var h=head('Facture '+i.no,(sd>0?btn('payInv','Encaisser',{id:i.id,c:'primary',i:'cash'}):'')+(sd<0?btn('refundInv','Rembourser',{id:i.id,c:'primary'}):'')+btn('avoir','Établir un avoir',{id:i.id,i:'add'})+'<a class="btn" href="#/doc/facture/'+i.id+'">'+ic('print','sm')+'Facture A4</a>',['facturation','Facturation']);
+  h+='<div class="card"><div class="info"><div><span>Date</span><b>'+fd(i.date)+'</b></div><div><span>Facturé à</span><b>'+cliLink(i.payeur)+'</b></div><div><span>Séjour</span><b>'+(r?resLink(r):'')+'</b></div><div><span>Échéance</span><b>'+fd(invDue(i))+'</b></div><div><span>TTC</span><b>'+mru(i.ttc)+'</b></div><div><span>Solde</span><b>'+soldeB(sd)+'</b></div></div><div class="sep"></div>'+
+   tbl([{h:'Désignation',first:1},{h:'Qté',r:1},{h:'Prix unitaire',r:1},{h:'Montant',r:1}],i.lignes.map(function(l){return [esc(l.lib),l.qte,mru(l.pu),mru(l.m)]}),{foot:['Total HT','','',mru(i.ht)]})+
+   '<p class="small muted">TVA ('+i.tvaPct+' %) : '+mru(i.tva)+' · Total TTC : '+mru(i.ttc)+'</p></div><div class="sep"></div>';
+  h+='<div class="grid two"><div class="card"><div class="card-h"><h2>Avoirs</h2></div>'+tbl([{h:'Avoir',first:1},{h:'Date'},{h:'Motif'},{h:'Montant',r:1}],av.map(function(a){return ['<a class="lk" href="#/doc/avoir/'+a.id+'">'+esc(a.no)+'</a>',fd(a.date),esc(a.motif),mru(a.m)]}),{empty:'Aucun avoir.'})+'</div>'+
+   '<div class="card"><div class="card-h"><h2>Paiements imputés</h2></div>'+tbl([{h:'Date',first:1},{h:'N°'},{h:'Mode'},{h:'Montant',r:1}],S.pays.filter(function(p){return p.res===i.res||(p.alloc||[]).some(function(a){return a.inv===i.id})}).map(function(p){var m=p.res===i.res?p.m:sum(p.alloc.filter(function(a){return a.inv===i.id}),function(a){return a.m});return [fd(p.date),'<a class="lk" href="#/doc/recu/'+p.id+'">'+esc(p.no)+'</a>',esc(p.mode),(m<0?'− '+mru(-m):mru(m))]}),{empty:'Aucun paiement.'})+'</div></div>';
+  return h}
+
+/* ----- documents, paramètres, plus ----- */
+function vDocs(){
+  var T=today();
+  var rs=S.res.slice().sort(function(a,b){return a.no<b.no?1:-1}),opt=function(a,f){return a.map(f)};
+  var card=function(t,d,s,v){return '<div class="card"><h2>'+t+'</h2><p class="small muted">'+d+'</p><div class="field"><label for="'+s[0]+'">'+s[1]+'</label>'+s[2]+'</div><div class="btns"><button class="btn primary" type="button" data-a="docgo" data-v="'+v+'">'+ic('doc','sm')+'Ouvrir</button></div></div>'};
+  var resSel=function(id,list){return sel(id,opt(list,function(r){return [r.id,r.no+' · '+cnom(r.client)+' · ch. '+r.room+' · '+fd(r.arr)]}),'')};
+  return head('Documents A4')+'<div class="notice">Documents imprimables (A4) générés à partir des données fictives. Chaque document porte la mention « données fictives ».</div><div class="docgrid">'+
+   card('Confirmation de réservation','Pour le client : dates, chambre, tarif, acompte, conditions.',['dres1','Réservation',resSel('dres1',rs)],'confirmation:dres1')+
+   card('Fiche de police','Préparée pour impression ; transmission à la charge de l’établissement.',['dres2','Réservation',resSel('dres2',rs.filter(function(r){return !isPen(r)}))],'police:dres2')+
+   card('Note de séjour','Provisoire, avant le check-out (la facture est figée au départ).',['dres3','Réservation',resSel('dres3',rs.filter(function(r){return !invOf(r)&&!isPen(r)}))],'note:dres3')+
+   card('Facture','Numérotée, établie au check-out.',['dinv','Facture',sel('dinv',S.invs.slice().sort(function(a,b){return a.no<b.no?1:-1}).map(function(i){return [i.id,i.no+' · '+cnom(i.payeur)]}),'')],'facture:dinv')+
+   card('Reçu d’acompte ou de paiement','Un reçu par encaissement.',['dpay','Encaissement',sel('dpay',S.pays.slice().sort(function(a,b){return a.no<b.no?1:-1}).map(function(p){return [p.id,p.no+' · '+fd(p.date)+' · '+(p.m<0?'−':'')+fmt(Math.abs(p.m))+' MRU']}),'')],'recu:dpay')+
+   card('Avoir','Annule tout ou partie d’une facture.',['dav','Avoir',sel('dav',S.avoirs.map(function(a){return [a.id,a.no+' · '+fmt(a.m)+' MRU']}),'')],'avoir:dav')+
+   card('État d’occupation','Chambre par chambre pour une nuit, avec arrivées et départs.',['docc','Date','<input class="inp" type="date" id="docc" value="'+T+'">'],'occupation:docc')+
+   card('Rapport de caisse journalier','Encaissements par mode, espèces attendues et comptées.',['dcai','Date','<input class="inp" type="date" id="dcai" value="'+T+'" max="'+T+'">'],'caisse:dcai')+
+   card('Relevé client société','Factures, avoirs, règlements et solde.',['dsoc','Société',sel('dsoc',S.clients.filter(function(c){return c.type==='Société'}).map(function(c){return [c.id,c.nom]}),'')],'releve:dsoc')+'</div>'}
+function vPlus(){
+  return head('Plus')+'<div class="card"><div class="alerts">'+[['clients','users','Clients','Particuliers et sociétés'],['chambres/menage','tool','Ménage du jour','Tâches de nettoyage'],['documents','doc','Documents A4','Confirmation, fiche de police, facture, reçu…'],['parametres','cog','Paramètres','Établissement, TVA, saison, tarifs']].map(function(x){
+    return '<a class="al" href="#/'+x[0]+'"><span class="ai mute">'+ic(x[1])+'</span><span class="tx"><b>'+x[2]+'</b><span>'+x[3]+'</span></span></a>'}).join('')+'</div></div>'}
+function vParam(){
+  var P=S.param;
+  return head('Paramètres',btn('param','Modifier',{c:'primary',i:'edit'}))+'<div class="card"><div class="info"><div><span>Établissement (fictif)</span><b>'+esc(P.hotel)+'</b></div><div><span>Adresse</span><b>'+esc(P.adresse)+'</b></div><div><span>Téléphone</span><b>'+esc(P.tel)+'</b></div>'+
+   '<div><span>E-mail</span><b>'+esc(P.email)+'</b></div><div><span>RC / NIF</span><b>'+(P.rcnif?esc(P.rcnif):'non renseigné')+'</b></div><div><span>Arrivée / départ</span><b>'+esc(P.heureIn)+' / '+esc(P.heureOut)+'</b></div>'+
+   '<div><span>TVA appliquée</span><b>'+P.tva+' %</b></div><div><span>Saison haute (mois)</span><b>'+P.haute.join(', ')+'</b></div><div><span>Conditions d’annulation</span><b>'+esc(P.politique)+'</b></div></div></div><div class="sep"></div>'+
+   '<div class="notice warn">TVA : taux et seuil d’assujettissement non tranchés [À VÉRIFIER]. La démo applique 0 % par défaut ; si un taux est saisi, il est appliqué tel quel aux notes de séjour et factures (prix saisis hors taxe) et signalé « à confirmer ». L’outil ne calcule aucune déclaration fiscale. Taxe de séjour : non gérée [À VÉRIFIER].</div>'}
+
+/* ---------- formulaires métier ---------- */
+function msgClosed(d){return 'La caisse du '+fd(d)+' est clôturée : plus aucun encaissement ne peut être saisi à cette date.'}
+function sortNom(a,b){return a.nom.localeCompare(b.nom,'fr')}
+function socOpts(first){return [['',first]].concat(S.clients.filter(function(c){return c.type==='Société'}).sort(sortNom).map(function(c){return [c.id,c.nom]}))}
+function formRes(id,pre){
+  var r=id?byId(S.res,id):null;pre=pre||{};var T=today();
+  if(r&&r.statut!=='Confirmée'){toast('Seule une réservation confirmée peut être modifiée.',1);return}
+  var a0=pre.arr||T;
+  var v=r||{client:pre.client||'',room:pre.room||'',arr:a0,dep:pre.dep||addDays(a0,1),pers:1,orig:ORIG[0],payeur:'',total:null,note:'',venant:'',allant:'',acc:''};
+  var guests=S.clients.filter(function(c){return c.type==='Particulier'}).sort(sortNom);
+  var f=[{k:'client',l:'Client',t:'sel',o:[['','— choisir un client —']].concat(guests.map(function(c){return [c.id,c.nom]})),v:v.client,req:1,full:1,hint:r?'':'Client absent de la liste ? '+'<button type="button" class="btn sm text" data-a="newClientRes">Créer la fiche client</button>'},
+    {k:'room',l:'Chambre',t:'sel',o:[['','— choisir une chambre —']].concat(S.rooms.map(roomOpt)),v:v.room,req:1},{k:'pers',l:'Nombre de personnes',t:'mru',v:v.pers,req:1},
+    {k:'arr',l:'Arrivée',t:'date',v:v.arr,req:1,min:r?'':T},{k:'dep',l:'Départ',t:'date',v:v.dep,req:1},
+    {k:'orig',l:'Origine',t:'sel',o:ORIG,v:v.orig},{k:'payeur',l:'Facturation',t:'sel',o:socOpts('Le client lui-même'),v:v.payeur},
+    {k:'total',l:'Prix de l’hébergement (MRU, hors taxe)',t:'mru',v:v.total,full:1,hint:'<span id="rhint"></span>'}];
+  if(!r)f.push({k:'acompte',l:'Acompte encaissé (MRU, facultatif)',t:'mru',v:''},{k:'mode',l:'Mode de l’acompte',t:'sel',o:MODES,v:'Espèces'});
+  f.push({k:'venant',l:'Venant de',v:v.venant},{k:'allant',l:'Allant à',v:v.allant},{k:'acc',l:'Accompagnants (noms)',v:v.acc,full:1},{k:'note',l:'Note',t:'area',rows:2,v:v.note,full:1});
+  openForm({title:r?'Modifier la réservation '+r.no:'Nouvelle réservation',fields:f,submit:r?'Enregistrer':'Créer la réservation',touched:!!r,
+    live:function(e){
+      if(e&&e.target&&e.target.id==='f_total')CUR.touched=true;
+      var rm=$('#f_room'),a=$('#f_arr'),d=$('#f_dep');if(!rm||!a||!d)return;
+      var okD=/^\d{4}-\d{2}-\d{2}$/.test(a.value)&&/^\d{4}-\d{2}-\d{2}$/.test(d.value)&&d.value>a.value,msg='';
+      if(okD){var fr=freeRooms(a.value,d.value,id).map(function(x){return x.id});msg='Chambres libres sur ces dates : '+(fr.length?fr.join(', '):'aucune')+'. ';
+        if(rm.value){var cf=conflict(rm.value,a.value,d.value,id);if(cf)msg+='<b class="bad">'+esc(cf)+'</b>';
+          else{var g=gridPrice(room(rm.value),a.value,d.value);msg+='Tarif de la grille : '+mru(g)+' pour '+diff(d.value,a.value)+' nuit(s).';if(!CUR.touched)$('#f_total').value=g}}}
+      else if(d.value&&a.value&&d.value<=a.value)msg='<b class="bad">Le départ doit être après l’arrivée.</b>';
+      var h=$('#rhint');if(h)h.innerHTML=msg},
+    onSubmit:function(v){
+      var cl=cli(v.client);if(!cl)return 'Choisir un client.';
+      var rm=room(v.room);if(!rm)return 'Choisir une chambre.';
+      if(!v.arr||!v.dep)return 'Les dates d’arrivée et de départ sont obligatoires.';
+      if(v.dep<=v.arr)return 'Le départ doit être après l’arrivée.';
+      if((!r||v.arr!==r.arr)&&v.arr<T)return 'L’arrivée ne peut pas être dans le passé.';
+      if(diff(v.dep,v.arr)>365)return 'Séjour limité à 365 nuits dans la démo.';
+      var t=typ(rm.type);if(!(v.pers>=1)||v.pers>t.cap)return 'Nombre de personnes : de 1 à '+t.cap+' pour cette chambre ('+t.nom+').';
+      var cf=conflict(v.room,v.arr,v.dep,id);if(cf)return cf;
+      var tot=v.total===null?gridPrice(rm,v.arr,v.dep):v.total;if(!(tot>0))return 'Le prix de l’hébergement doit être supérieur à 0.';
+      var ac=v.acompte||0;
+      if(!r&&ac>0){var ttc=tot+taxe(tot,S.param.tva);if(ac>ttc)return 'Acompte supérieur au total du séjour ('+mru(ttc)+').';if(closed(T))return msgClosed(T)}
+      if(r){r.client=v.client;r.room=v.room;r.arr=v.arr;r.dep=v.dep;r.pers=v.pers;r.orig=v.orig;r.payeur=v.payeur;r.total=tot;r.venant=v.venant;r.allant=v.allant;r.acc=v.acc;r.note=v.note;logR(r,'Réservation modifiée');return null}
+      var nr={id:uid('R'),no:nextNo('R',T),client:v.client,room:v.room,arr:v.arr,dep:v.dep,pers:v.pers,orig:v.orig,statut:'Confirmée',payeur:v.payeur,total:tot,extras:[],penalite:0,note:v.note,venant:v.venant,allant:v.allant,acc:v.acc,ci:'',co:'',created:T,hist:[]};
+      S.res.push(nr);logR(nr,'Réservation créée ('+v.orig+')');
+      if(ac>0){addPay({date:T,m:ac,mode:v.mode,type:'Acompte',res:nr.id});logR(nr,'Acompte de '+mru(ac)+' encaissé ('+v.mode+')')}
+      location.hash='#/reservation/'+nr.id;return null}});
+  if(CUR.live)CUR.live()}
+function formCheckin(id){
+  var r=byId(S.res,id);if(!r)return;var c=cli(r.client),rm=room(r.room),m=policeMissing(c);
+  openForm({title:'Check-in · '+esc(c.nom),intro:'Chambre '+r.room+' ('+roomStatus(rm).toLowerCase()+'), du '+fd(r.arr)+' au '+fd(r.dep)+'. '+(m.length?'<b class="bad">Fiche de police incomplète : '+m.join(', ')+'.</b>':'Fiche de police complète.'),submit:'Confirmer l’arrivée',
+    fields:[{k:'ctrl',l:'Pièce d’identité contrôlée à l’accueil',t:'chk',v:false,full:1}],
+    onSubmit:function(v){var T=today();
+      if(r.statut!=='Confirmée')return 'Cette réservation n’est plus à enregistrer.';
+      if(r.arr>T)return 'Arrivée prévue le '+fd(r.arr)+' : le check-in n’est possible qu’à partir de cette date.';
+      if(r.dep<=T)return 'Le séjour est déjà terminé (départ le '+fd(r.dep)+').';
+      if(isHs(rm,T))return 'Chambre '+rm.id+' hors service jusqu’au '+fd(rm.hs.au)+'.';
+      var occ=inHouse(rm.id);if(occ)return 'Chambre '+rm.id+' encore occupée par '+cnom(occ.client)+' (départ le '+fd(occ.dep)+').';
+      if(rm.menage!=='Propre')return 'Chambre '+rm.id+' à nettoyer : la marquer « propre » dans Chambres, Ménage du jour, avant le check-in.';
+      if(m.length)return 'Fiche de police incomplète : compléter la fiche client ('+m.join(', ')+').';
+      if(!v.ctrl)return 'Cocher « pièce d’identité contrôlée ».';
+      r.statut='En séjour';r.ci=T;logR(r,'Check-in');return null}})}
+function coCalc(r){var T=today();if(r.dep>T&&T>r.arr){var n0=nights(r),n1=diff(T,r.arr);return {dep:T,total:Math.round(r.total*n1/n0),early:true}}return {dep:r.dep,total:r.total,early:false}}
+function formCheckout(id){
+  var r=byId(S.res,id);if(!r||r.statut!=='En séjour'){toast('Cette réservation n’est pas en séjour.',1);return}
+  var T=today(),cc=coCalc(r),ht=cc.total+extrasTot(r),ttc=ht+taxe(ht,S.param.tva),sd=ttc-paidRes(r),soc=payeurOf(r)!==r.client;
+  var f=[{k:'enc',l:'Encaisser maintenant (MRU)',t:'mru',v:sd>0&&!soc?sd:'',hint:soc?'Facturé sur compte : '+esc(cnom(r.payeur))+'. Laisser vide pour tout porter sur le compte.':''},{k:'mode',l:'Mode de paiement',t:'sel',o:MODES,v:'Espèces'}];
+  if(!soc)f.push({k:'dette',l:'Départ avec solde dû (à régulariser plus tard)',t:'chk',v:false,full:1});
+  openForm({title:'Check-out · '+cnom(r.client),submit:'Établir la facture et libérer la chambre',fields:f,
+    intro:'Chambre '+r.room+' · séjour du '+fd(r.arr)+' au '+fd(cc.dep)+(cc.early?' <b>(départ anticipé : hébergement recalculé au prorata des nuits)</b>':'')+'<br>Hébergement '+mru(cc.total)+' + extras '+mru(extrasTot(r))+' = '+mru(ht)+' HT ; TVA '+S.param.tva+' % ; <b>total '+mru(ttc)+'</b> ; déjà payé '+mru(paidRes(r))+' ; <b>reste '+mru(sd)+'</b>.',
+    onSubmit:function(v){
+      if(r.statut!=='En séjour')return 'Séjour déjà clôturé.';
+      var enc=v.enc||0;
+      if(enc>Math.max(sd,0))return 'Montant supérieur au reste dû ('+mru(Math.max(sd,0))+').';
+      if(enc>0&&closed(T))return msgClosed(T);
+      var left=sd-enc;
+      if(left>0&&!soc&&!v.dette)return 'Reste dû '+mru(left)+' : encaisser le solde ou cocher « départ avec solde dû ».';
+      r.dep=cc.dep;r.total=cc.total;r.statut='Terminée';r.co=T;logR(r,'Check-out');
+      var inv=issueInvoice(r,T);
+      if(enc>0){addPay({date:T,m:enc,mode:v.mode,type:'Règlement',res:r.id});logR(r,'Règlement de '+mru(enc)+' ('+v.mode+')')}
+      room(r.room).menage='À nettoyer';
+      location.hash='#/reservation/'+r.id;return null}})}
+function formExtra(id){
+  var r=byId(S.res,id),T=today();if(!r||r.statut!=='En séjour'){toast('Les extras s’ajoutent pendant le séjour.',1);return}
+  openForm({title:'Ajouter un extra · '+cnom(r.client),fields:[{k:'cat',l:'Catégorie',t:'sel',o:CATS,v:'Restaurant'},{k:'date',l:'Date',t:'date',v:T,max:T,min:r.arr,req:1},{k:'lib',l:'Libellé',req:1,full:1,ph:'ex. Dîner, linge, boissons'},{k:'qte',l:'Quantité',t:'mru',v:1,req:1},{k:'pu',l:'Prix unitaire (MRU)',t:'mru',req:1}],
+    onSubmit:function(v){
+      if(r.statut!=='En séjour'||invOf(r))return 'La facture est établie : plus d’extra possible.';
+      if(v.date<r.arr||v.date>T)return 'La date doit être comprise entre l’arrivée ('+fd(r.arr)+') et aujourd’hui.';
+      if(!(v.qte>=1))return 'Quantité : au moins 1.';if(!(v.pu>=1))return 'Le prix unitaire doit être supérieur à 0.';
+      r.extras.push({id:uid('X'),date:v.date,cat:v.cat,lib:v.lib,qte:v.qte,pu:v.pu,void:false});logR(r,'Extra ajouté : '+v.cat+' – '+v.lib+' ('+mru(v.qte*v.pu)+')');return null}})}
+function formProlong(id){
+  var r=byId(S.res,id);if(!r||r.statut!=='En séjour')return;
+  openForm({title:'Prolonger le séjour · '+cnom(r.client),intro:'Départ actuel : '+fd(r.dep)+'. Le supplément est proposé d’après la grille ; il reste modifiable.',touched:false,
+    fields:[{k:'dep',l:'Nouveau départ',t:'date',v:addDays(r.dep,1),req:1},{k:'supp',l:'Supplément d’hébergement (MRU)',t:'mru',v:'',hint:'<span id="rhint"></span>'}],
+    live:function(e){if(e&&e.target&&e.target.id==='f_supp')CUR.touched=true;var d=$('#f_dep');if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.value)||d.value<=r.dep)return;
+      var cf=conflict(r.room,r.dep,d.value,r.id),g=gridPrice(room(r.room),r.dep,d.value);$('#rhint').innerHTML=cf?'<b class="bad">'+esc(cf)+'</b>':'Grille : '+mru(g);if(!cf&&!CUR.touched)$('#f_supp').value=g},
+    onSubmit:function(v){
+      if(v.dep<=r.dep)return 'Le nouveau départ doit être après le '+fd(r.dep)+'.';
+      if(diff(v.dep,r.arr)>365)return 'Séjour limité à 365 nuits dans la démo.';
+      var cf=conflict(r.room,r.dep,v.dep,r.id);if(cf)return cf;
+      var s=v.supp===null?gridPrice(room(r.room),r.dep,v.dep):v.supp;
+      r.total+=s;logR(r,'Séjour prolongé jusqu’au '+fd(v.dep)+' (+'+mru(s)+')');r.dep=v.dep;return null}});
+  if(CUR.live)CUR.live()}
+function formPay(resId,invId){
+  var T=today(),r=resId?byId(S.res,resId):null,inv=invId?byId(S.invs,invId):null;if(inv)r=resByInv(inv);
+  var elig=S.res.filter(function(x){var s=resSolde(x);return (ACTIF.indexOf(x.statut)>=0||invOf(x))&&s>0});
+  var f=[];
+  if(!r)f.push({k:'res',l:'Réservation',t:'sel',o:[['','— choisir —']].concat(elig.sort(function(a,b){return a.no<b.no?1:-1}).map(function(x){return [x.id,x.no+' · '+cnom(x.client)+' · reste '+fmt(resSolde(x))+' MRU']})),v:'',req:1,full:1});
+  f.push({k:'m',l:'Montant (MRU)',t:'mru',v:r&&resSolde(r)>0&&invOf(r)?resSolde(r):'',req:1},{k:'mode',l:'Mode de paiement',t:'sel',o:MODES,v:'Espèces'},{k:'ref',l:'Référence (facultatif)',v:'',full:1});
+  openForm({title:r?(invOf(r)?'Règlement':'Acompte')+' · '+r.no:'Enregistrer un encaissement',intro:r?'Reste dû : '+mru(Math.max(resSolde(r),0))+'.':'Seules les réservations avec un reste dû sont proposées. Paiement saisi à la main : aucune connexion bancaire.',fields:f,submit:'Enregistrer',
+    onSubmit:function(v){
+      var x=r||byId(S.res,v.res);if(!x)return 'Choisir une réservation.';
+      var iv=invOf(x);if(isPen(x)&&!iv)return 'Rien à encaisser sur cette réservation.';
+      if(x.statut==='Terminée'&&!iv)return 'Facture manquante.';
+      var sd=resSolde(x);if(sd<=0)return 'Rien à encaisser : le reste dû est nul.';
+      if(!(v.m>=1))return 'Le montant doit être supérieur à 0.';
+      if(v.m>sd)return 'Montant supérieur au reste dû ('+mru(sd)+') : refusé.';
+      if(closed(T))return msgClosed(T);
+      var p=addPay({date:T,m:v.m,mode:v.mode,type:iv?'Règlement':'Acompte',res:x.id,ref:v.ref});logR(x,(iv?'Règlement':'Acompte')+' de '+mru(v.m)+' encaissé ('+v.mode+') · '+p.no);return null}})}
+function formRefund(resId){
+  var r=byId(S.res,resId),T=today();if(!r)return;var sd=resSolde(r);
+  if(sd>=0){toast('Aucun trop-perçu à rembourser.',1);return}
+  openForm({title:'Remboursement · '+r.no,intro:'Trop-perçu : '+mru(-sd)+'.',fields:[{k:'m',l:'Montant remboursé (MRU)',t:'mru',v:-sd,req:1},{k:'mode',l:'Mode',t:'sel',o:MODES,v:'Espèces'}],submit:'Enregistrer le remboursement',
+    onSubmit:function(v){var s=resSolde(r);if(s>=0)return 'Aucun trop-perçu.';if(!(v.m>=1))return 'Le montant doit être supérieur à 0.';if(v.m>-s)return 'Montant supérieur au trop-perçu ('+mru(-s)+').';if(closed(T))return msgClosed(T);
+      addPay({date:T,m:-v.m,mode:v.mode,type:'Remboursement',res:r.id});logR(r,'Remboursement de '+mru(v.m)+' ('+v.mode+')');return null}})}
+function formCancel(id,kind){
+  var r=byId(S.res,id),T=today();if(!r||r.statut!=='Confirmée')return;var A=paidRes(r),ns=kind==='noshow';
+  openForm({title:(ns?'No-show · ':'Annuler · ')+r.no,intro:'Acomptes encaissés : '+mru(A)+'. Une retenue est facturée ; le reste de l’acompte est remboursé. '+esc(S.param.politique),submit:ns?'Déclarer le no-show':'Confirmer l’annulation',
+    fields:[{k:'pen',l:'Montant retenu (MRU, hors taxe)',t:'mru',v:ns?Math.round(r.total/nights(r)):0,req:1,hint:'0 = annulation sans frais.'},{k:'mode',l:'Mode de remboursement éventuel',t:'sel',o:MODES,v:'Virement'}],
+    onSubmit:function(v){
+      if(r.statut!=='Confirmée')return 'Réservation déjà traitée.';
+      if(ns&&r.arr>T)return 'No-show impossible avant la date d’arrivée ('+fd(r.arr)+').';
+      if(v.pen>r.total)return 'La retenue ne peut pas dépasser le prix de l’hébergement ('+mru(r.total)+').';
+      var ttcPen=v.pen+taxe(v.pen,S.param.tva),refund=Math.max(A-ttcPen,0);
+      if(refund>0&&closed(T))return msgClosed(T);
+      r.statut=ns?'No-show':'Annulée';r.penalite=v.pen;logR(r,(ns?'No-show déclaré':'Annulation')+(v.pen?' · retenue '+mru(v.pen):' sans frais'));
+      if(v.pen>0)issueInvoice(r,T);
+      if(refund>0){addPay({date:T,m:-refund,mode:v.mode,type:'Remboursement',res:r.id});logR(r,'Acompte remboursé : '+mru(refund))}
+      return null}})}
+function formAvoir(invId){
+  var i=byId(S.invs,invId),T=today();if(!i)return;var net=invNet(i);
+  openForm({title:'Avoir sur la facture '+i.no,intro:'Montant restant à créditer : '+mru(net)+' (TTC). L’avoir est numéroté et ne supprime jamais la facture.',submit:'Établir l’avoir',
+    fields:[{k:'m',l:'Montant de l’avoir (MRU, TTC)',t:'mru',req:1},{k:'motif',l:'Motif',req:1,full:1}],
+    onSubmit:function(v){var n=invNet(i);if(!(v.m>=1))return 'Le montant doit être supérieur à 0.';if(v.m>n)return 'Avoir supérieur au solde facturé ('+mru(n)+').';
+      var ht=Math.round(v.m/(1+i.tvaPct/100));var a={id:uid('A'),no:nextNo('AV',T),date:T,inv:i.id,m:v.m,ht:ht,tva:v.m-ht,motif:v.motif};S.avoirs.push(a);var r=resByInv(i);if(r)logR(r,'Avoir '+a.no+' de '+mru(v.m));return null}})}
+function formSocPay(socId){
+  var T=today(),c=socId?cli(socId):null;
+  var f=[];if(!c)f.push({k:'soc',l:'Société',t:'sel',o:socOpts('— choisir —'),v:'',req:1,full:1});
+  f.push({k:'m',l:'Montant reçu (MRU)',t:'mru',req:1},{k:'mode',l:'Mode',t:'sel',o:MODES,v:'Virement'},{k:'ref',l:'Référence du virement (facultatif)',full:1});
+  openForm({title:c?'Règlement de '+c.nom:'Règlement d’une société',intro:c?'Dû : '+mru(socDue(c.id))+'. Le montant est imputé sur les factures les plus anciennes.':'',fields:f,submit:'Enregistrer',
+    onSubmit:function(v){var id=c?c.id:v.soc;if(!cli(id))return 'Choisir une société.';var due=socDue(id);if(due<=0)return 'Cette société ne doit rien.';
+      if(!(v.m>=1))return 'Le montant doit être supérieur à 0.';if(v.m>due)return 'Montant supérieur au dû ('+mru(due)+') : refusé.';if(closed(T))return msgClosed(T);
+      paySoc(id,T,v.m,v.mode,v.ref);return null}})}
+function formClient(id,type,then){
+  var c=id?cli(id):null;type=c?c.type:type;var T=today();
+  var v=c||{nom:'',tel:'',email:'',nat:'',naiss:'',lieuN:'',prof:'',adresse:'',piece:'',pieceNo:'',pieceInfo:'',note:'',contact:'',terme:30};
+  var f=type==='Société'?[{k:'nom',l:'Raison sociale (fictive)',v:v.nom,req:1,full:1},{k:'contact',l:'Contact',v:v.contact},{k:'tel',l:'Téléphone',v:v.tel},{k:'email',l:'E-mail',v:v.email},{k:'nif',l:'NIF de la société (fictif)',v:v.nif||''},{k:'terme',l:'Échéance de paiement (jours)',t:'mru',v:v.terme,req:1},{k:'adresse',l:'Adresse',v:v.adresse,full:1},{k:'note',l:'Note',t:'area',rows:2,v:v.note,full:1}]:
+   [{k:'nom',l:'Nom et prénom (fictifs)',v:v.nom,req:1,full:1},{k:'tel',l:'Téléphone',v:v.tel},{k:'email',l:'E-mail',v:v.email},{k:'nat',l:'Nationalité',v:v.nat},{k:'naiss',l:'Date de naissance',t:'date',v:v.naiss,max:T},{k:'lieuN',l:'Lieu de naissance',v:v.lieuN},
+    {k:'prof',l:'Profession',v:v.prof},{k:'adresse',l:'Domicile habituel',v:v.adresse},{k:'piece',l:'Pièce d’identité',t:'sel',o:['','Passeport','Carte d’identité','Carte de séjour','Autre'],v:v.piece},{k:'pieceNo',l:'Numéro de la pièce (fictif)',v:v.pieceNo},{k:'pieceInfo',l:'Délivrance (date, autorité)',v:v.pieceInfo,full:1},{k:'note',l:'Note',t:'area',rows:2,v:v.note,full:1}];
+  openForm({title:c?'Modifier la fiche':(type==='Société'?'Nouvelle société (fictive)':'Nouveau client (fictif)'),intro:type==='Particulier'?'Ces champs alimentent la fiche de police. Données fictives uniquement : ne saisir aucune vraie pièce d’identité dans la démo.':'',fields:f,
+    onSubmit:function(x){
+      if(x.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email))return 'Adresse e-mail invalide.';
+      if(x.naiss&&x.naiss>T)return 'Date de naissance dans le futur.';
+      if(type==='Société'&&!(x.terme>=0&&x.terme<=180))return 'Échéance : de 0 à 180 jours.';
+      if(c){Object.keys(x).forEach(function(k){c[k]=x[k]});return null}
+      var o=Object.assign({id:uid(type==='Société'?'S':'C'),type:type},x);S.clients.push(o);if(then)setTimeout(function(){then(o.id)},0);else location.hash='#/client/'+o.id;return null}})}
+function formRoom(id){
+  var rm=id?room(id):null,v=rm||{id:'',etage:1,type:S.types[0].id,note:''};
+  openForm({title:rm?'Modifier la chambre '+rm.id:'Nouvelle chambre',fields:[{k:'id',l:'Numéro',v:v.id,req:1,hint:rm?'Non modifiable.':''},{k:'etage',l:'Étage (0 = rez-de-chaussée)',t:'mru',v:v.etage,req:1},{k:'type',l:'Type',t:'sel',o:S.types.map(function(t){return [t.id,t.nom]}),v:v.type},{k:'note',l:'Note',v:v.note,full:1}],
+    onSubmit:function(x){
+      if(rm){var cap=typ(x.type).cap;if(S.res.some(function(r){return r.room===rm.id&&ACTIF.indexOf(r.statut)>=0&&r.pers>cap}))return 'Une réservation active dépasse la capacité de ce type.';rm.etage=x.etage;rm.type=x.type;rm.note=x.note;return null}
+      if(!/^[A-Za-z0-9-]{1,6}$/.test(x.id))return 'Numéro : 1 à 6 caractères (lettres, chiffres, tiret).';
+      if(room(x.id))return 'Ce numéro de chambre existe déjà.';if(x.etage>20)return 'Étage : de 0 à 20.';
+      S.rooms.push({id:x.id,type:x.type,etage:x.etage,menage:'Propre',hs:null,note:x.note});return null}})}
+function formHs(id){
+  var rm=room(id),T=today();
+  openForm({title:'Mettre la chambre '+id+' hors service',intro:'Une chambre hors service ne peut pas être réservée sur la période.',fields:[{k:'du',l:'Du',t:'date',v:T,req:1},{k:'au',l:'Au (inclus)',t:'date',v:addDays(T,2),req:1},{k:'motif',l:'Motif',req:1,full:1}],
+    onSubmit:function(v){if(v.au<v.du)return 'La date de fin doit suivre le début.';
+      var c=S.res.filter(function(r){return r.room===id&&ACTIF.indexOf(r.statut)>=0&&r.arr<=v.au&&effDep(r)>v.du})[0];
+      if(c)return 'Impossible : la réservation '+c.no+' ('+cnom(c.client)+', du '+fd(c.arr)+' au '+fd(c.dep)+') tombe sur cette période.';
+      rm.hs={du:v.du,au:v.au,motif:v.motif};return null}})}
+function formType(id){
+  var t=typ(id);
+  openForm({title:'Tarifs · '+t.nom,intro:'Montants fictifs en MRU, hors taxe. 0 = tarif non proposé.',fields:[{k:'cap',l:'Capacité (personnes)',t:'mru',v:t.cap,req:1,full:1},{k:'nb',l:'Nuit, basse saison',t:'mru',v:t.nb,req:1},{k:'nh',l:'Nuit, haute saison',t:'mru',v:t.nh,req:1},{k:'sb',l:'Semaine, basse saison',t:'mru',v:t.sb},{k:'sh',l:'Semaine, haute saison',t:'mru',v:t.sh},{k:'mb',l:'Mois, basse saison',t:'mru',v:t.mb},{k:'mh',l:'Mois, haute saison',t:'mru',v:t.mh}],
+    onSubmit:function(v){
+      if(!(v.cap>=1&&v.cap<=20))return 'Capacité : de 1 à 20.';if(!(v.nb>=1)||!(v.nh>=1))return 'Les tarifs à la nuit doivent être supérieurs à 0.';
+      var ids=S.rooms.filter(function(r){return r.type===id}).map(function(r){return r.id});
+      if(S.res.some(function(r){return ids.indexOf(r.room)>=0&&ACTIF.indexOf(r.statut)>=0&&r.pers>v.cap}))return 'Une réservation active dépasse cette capacité.';
+      ['cap','nb','nh'].forEach(function(k){t[k]=v[k]});['sb','sh','mb','mh'].forEach(function(k){t[k]=v[k]||0});return null}})}
+function formParam(){
+  var P=S.param;
+  openForm({title:'Paramètres',cls:'wide',fields:[{k:'hotel',l:'Établissement (fictif)',v:P.hotel,req:1,full:1},{k:'adresse',l:'Adresse (fictive)',v:P.adresse,full:1},{k:'tel',l:'Téléphone',v:P.tel},{k:'email',l:'E-mail',v:P.email},{k:'rcnif',l:'RC / NIF',v:P.rcnif,hint:'Valeur fictive de démonstration.'},{k:'tva',l:'Taux de TVA (%)',t:'num',v:P.tva,req:1,hint:'0 par défaut : taux et seuil d’assujettissement non tranchés [À VÉRIFIER].'},
+    {k:'heureIn',l:'Heure d’arrivée',v:P.heureIn},{k:'heureOut',l:'Heure de départ',v:P.heureOut},{k:'haute',l:'Mois de haute saison (numéros séparés par des virgules)',v:P.haute.join(', '),req:1,full:1},{k:'politique',l:'Conditions d’annulation (texte imprimé)',t:'area',rows:3,v:P.politique,full:1}],
+    onSubmit:function(v){
+      if(!(v.tva>=0&&v.tva<=100))return 'TVA : de 0 à 100 %.';
+      var ms=v.haute.split(/[,\s;]+/).filter(Boolean);if(ms.some(function(m){return !/^\d{1,2}$/.test(m)||+m<1||+m>12}))return 'Mois de haute saison : des numéros de 1 à 12.';
+      ms=ms.map(Number).filter(function(m,i,a){return a.indexOf(m)===i}).sort(function(a,b){return a-b});
+      P.hotel=v.hotel;P.adresse=v.adresse;P.tel=v.tel;P.email=v.email;P.rcnif=v.rcnif;P.tva=v.tva;P.heureIn=v.heureIn;P.heureOut=v.heureOut;P.haute=ms;P.politique=v.politique;
+      if(v.tva>0)toast('TVA à '+v.tva+' % : taux à confirmer par l’établissement.');return null}})}
+function formCloture(d){
+  var T=today(),cd=caisseDay(d);
+  openForm({title:'Clôture de caisse du '+fd(d),intro:'Espèces attendues : <b>'+mru(cd.by['Espèces'])+'</b> (encaissements moins remboursements en espèces). Après clôture, plus aucun encaissement ne peut être saisi à cette date.',submit:'Clôturer la journée',
+    fields:[{k:'compte',l:'Espèces comptées dans la caisse (MRU)',t:'mru',req:1,full:1},{k:'note',l:'Remarque (obligatoire en cas d’écart)',t:'area',rows:2,full:1}],
+    onSubmit:function(v){if(d>T)return 'On ne peut pas clôturer une journée à venir.';if(closed(d))return 'Journée déjà clôturée.';
+      var ec=v.compte-cd.by['Espèces'];if(ec!==0&&!v.note)return 'Écart de '+fmt(ec)+' MRU : expliquer dans la remarque.';
+      S.caisse.push({id:uid('K'),date:d,attendu:cd.by['Espèces'],compte:v.compte,ecart:ec,note:v.note,by:cd.by,tot:cd.tot});return null}})}
+
+/* ---------- documents A4 ---------- */
+function dHeader(titre,no,date){var P=S.param;return '<div class="sh-top"><div><b class="ag">'+esc(P.hotel)+'</b><small>'+esc(P.adresse)+'</small><small>Tél. '+esc(P.tel)+' · '+esc(P.email)+'</small><small>RC / NIF : '+(P.rcnif?esc(P.rcnif):'non renseigné (fictif)')+'</small></div><div class="right"><h2>'+titre+'</h2>'+(no?'<small>N° '+esc(no)+'</small>':'')+(date?'<small>Le '+fd(date)+'</small>':'')+'</div></div>'}
+function dFoot(extra){return '<div class="ft">'+(extra?extra+'<br>':'')+'Données fictives : document de démonstration généré par l’outil Integra Solutions, sans valeur juridique ni comptable.</div>'}
+function kv(a){return '<div class="kv">'+a.map(function(x){return '<div><span>'+x[0]+' :</span> <b>'+x[1]+'</b></div>'}).join('')+'</div>'}
+function tvaNote(p){return p>0?'TVA au taux de '+p+' % saisi par l’établissement, à confirmer avec son comptable.':'TVA : taux de 0 % saisi dans la démonstration ; taux de TVA saisi par l’établissement, à confirmer avec son comptable.'}
+function sheet(inner){return '<div class="sheet">'+inner+'</div>'}
+function lignesTbl(L){return '<table><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Montant</th></tr></thead><tbody>'+L.map(function(l){return '<tr><td>'+esc(l.lib)+'</td><td class="r">'+l.qte+'</td><td class="r">'+mru(l.pu)+'</td><td class="r">'+mru(l.m)+'</td></tr>'}).join('')+'</tbody></table>'}
+function payTbl(P,withRes){return P.length?'<table><thead><tr><th>Date</th><th>N°</th><th>Type</th><th>Mode</th><th class="r">Montant</th></tr></thead><tbody>'+P.map(function(p){return '<tr><td>'+fd(p.date)+'</td><td>'+esc(p.no)+'</td><td>'+esc(p.type)+'</td><td>'+esc(p.mode)+'</td><td class="r">'+(p.m<0?'− '+mru(-p.m):mru(p.m))+'</td></tr>'}).join('')+'</tbody></table>':'<p class="sm">Aucun paiement enregistré.</p>'}
+function dDoc(t,id){
+  var dt=function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(parse(s))};
+  var r,c,rm,inv,p,sd;
+  if(t==='confirmation'){
+    r=byId(S.res,id);if(!r)return null;c=cli(r.client);rm=room(r.room);var ty=typ(rm.type),A=paidRes(r),b=billNow(r);
+    return {title:'Confirmation de réservation',note:r.statut==='Annulée'||r.statut==='No-show'?'Cette réservation est '+r.statut.toLowerCase()+' : le document est imprimé avec la mention correspondante.':'',
+      html:sheet(dHeader('Confirmation de réservation',r.no,r.created)+(isPen(r)?'<div class="warnbox">Réservation '+r.statut.toLowerCase()+'</div>':'')+
+       '<p>'+esc(c.nom)+',<br>nous confirmons votre réservation dans les conditions ci-dessous.</p>'+kv([['Client',esc(c.nom)],['Réservation',esc(r.no)],['Chambre',r.room+' ('+esc(ty.nom)+', '+etLab(rm.etage)+')'],['Personnes',r.pers],['Arrivée',fd(r.arr)+' à partir de '+esc(S.param.heureIn)],['Départ',fd(r.dep)+' avant '+esc(S.param.heureOut)],['Nuits',nights(r)],['Origine',esc(r.orig)]])+
+       '<h3>Tarif</h3>'+lignesTbl(lignesOf(r).slice(0,1))+'<table><tbody><tr><td>Hébergement hors taxe</td><td class="r">'+mru(r.total)+'</td></tr><tr><td>TVA ('+S.param.tva+' %)</td><td class="r">'+mru(taxe(r.total,S.param.tva))+'</td></tr><tr class="tot"><td>Total du séjour (hébergement)</td><td class="r">'+mru(r.total+taxe(r.total,S.param.tva))+'</td></tr><tr><td>Acompte reçu</td><td class="r">'+mru(A)+'</td></tr></tbody></table>'+
+       (payeurOf(r)!==r.client?'<p class="sm">Séjour facturé sur compte à : '+esc(cnom(r.payeur))+'.</p>':'')+
+       '<h3>Conditions</h3><p class="sm">'+esc(S.param.politique)+'</p><p class="sm">Pièce d’identité à présenter à l’arrivée (fiche de police).</p>'+dFoot(tvaNote(S.param.tva)))}}
+  if(t==='police'){
+    r=byId(S.res,id);if(!r)return null;c=cli(r.client);rm=room(r.room);var m=policeMissing(c);
+    return {title:'Fiche de police',note:m.length?'Fiche incomplète : '+m.join(', ')+'. Compléter la fiche client avant impression.':'',
+      html:sheet(dHeader('Fiche de police',r.no,r.arr)+'<div class="warnbox">Modèle indicatif, à adapter au formulaire exigé par les autorités. Document préparé pour impression ; l’établissement reste responsable de sa transmission.</div>'+
+       '<h3>Voyageur</h3>'+kv([['Nom et prénom',esc(c.nom)],['Nationalité',esc(c.nat||'')],['Date de naissance',c.naiss?fd(c.naiss):''],['Lieu de naissance',esc(c.lieuN||'')],['Profession',esc(c.prof||'')],['Domicile habituel',esc(c.adresse||'')],['Pièce d’identité',esc(c.piece||'')],['Numéro (fictif)',esc(c.pieceNo||'')],['Délivrance',esc(c.pieceInfo||'')],['Téléphone',esc(c.tel||'')]])+
+       '<h3>Séjour</h3>'+kv([['Chambre',r.room],['Personnes',r.pers],['Arrivée',fd(r.arr)],['Départ prévu',fd(r.dep)],['Venant de',esc(r.venant||'')],['Allant à',esc(r.allant||'')],['Réservation',esc(r.no)],['Accompagnants',esc(r.acc||(r.pers>1?'à compléter':'aucun'))]])+
+       '<div class="sig"><div>Signature du voyageur</div><div>Cachet et visa de la réception</div></div>'+dFoot())}}
+  if(t==='note'){
+    r=byId(S.res,id);if(!r)return null;if(invOf(r))return {err:'Une facture existe déjà pour ce séjour : ouvrir la facture.'};c=cli(r.client);var b2=billNow(r);
+    return {title:'Note de séjour',html:sheet(dHeader('Note de séjour (provisoire)',r.no,today())+'<div class="warnbox">Document provisoire : ne vaut pas facture. La facture numérotée est établie au check-out.</div>'+kv([['Client',esc(c.nom)],['Chambre',r.room],['Séjour',fd(r.arr)+' → '+fd(r.dep)],['Facturé à',esc(cnom(payeurOf(r)))]])+lignesTbl(lignesOf(r))+
+      '<table><tbody><tr><td>Total hors taxe</td><td class="r">'+mru(b2.ht)+'</td></tr><tr><td>TVA ('+S.param.tva+' %)</td><td class="r">'+mru(b2.tva)+'</td></tr><tr class="tot"><td>Total TTC</td><td class="r">'+mru(b2.ttc)+'</td></tr></tbody></table><h3>Paiements reçus</h3>'+payTbl(S.pays.filter(function(x){return x.res===r.id}))+
+      '<table><tbody><tr class="tot"><td>Reste dû</td><td class="r">'+mru(Math.max(resSolde(r),0))+'</td></tr></tbody></table>'+dFoot(tvaNote(S.param.tva)))}}
+  if(t==='facture'){
+    inv=byId(S.invs,id);if(!inv)return null;r=resByInv(inv);var py=cli(inv.payeur),av=avoirsOf(inv);sd=invSolde(inv);
+    return {title:'Facture '+inv.no,html:sheet(dHeader('Facture',inv.no,inv.date)+kv([['Facturé à',esc(py.nom)],['Adresse',esc(py.adresse||'')],].concat(py.type==='Société'?[['NIF client (fictif)',esc(py.nif||'—')]]:[]).concat([['Client hébergé',r?esc(cnom(r.client)):''],['Séjour',r?'Chambre '+r.room+', du '+fd(r.arr)+' au '+fd(r.dep):''],['Réservation',r?esc(r.no):''],['Échéance',fd(invDue(inv))]]))+lignesTbl(inv.lignes)+
+      '<table><tbody><tr><td>Total hors taxe</td><td class="r">'+mru(inv.ht)+'</td></tr><tr><td>TVA ('+inv.tvaPct+' %)</td><td class="r">'+mru(inv.tva)+'</td></tr><tr class="tot"><td>Total TTC</td><td class="r">'+mru(inv.ttc)+'</td></tr>'+
+      av.map(function(a){return '<tr><td>Avoir '+esc(a.no)+' du '+fd(a.date)+' ('+esc(a.motif)+')</td><td class="r">− '+mru(a.m)+'</td></tr>'}).join('')+'<tr><td>Paiements reçus</td><td class="r">'+mru(invPaid(inv))+'</td></tr><tr class="tot"><td>'+(sd<0?'Trop-perçu à rembourser':'Reste à payer')+'</td><td class="r">'+mru(Math.abs(sd))+'</td></tr></tbody></table>'+
+      '<p class="sm">Arrêtée à la somme de : '+enLettres(inv.ttc)+' (TTC).</p><p class="sm">Règlement par virement : '+esc(S.param.iban||'compte fictif')+'</p><div class="sig"><div>Signature et cachet de l’établissement</div><div class="nb"></div></div>'+dFoot(tvaNote(inv.tvaPct)))}}
+  if(t==='avoir'){
+    var a=byId(S.avoirs,id);if(!a)return null;inv=byId(S.invs,a.inv);r=resByInv(inv);
+    return {title:'Avoir '+a.no,html:sheet(dHeader('Avoir',a.no,a.date)+kv([['Facture d’origine',esc(inv.no)+' du '+fd(inv.date)],['Client',esc(cnom(inv.payeur))],['Séjour',r?esc(r.no):''],['Motif',esc(a.motif)]])+
+      '<table><tbody><tr><td>Montant hors taxe crédité</td><td class="r">'+mru(a.ht)+'</td></tr><tr><td>TVA créditée</td><td class="r">'+mru(a.tva)+'</td></tr><tr class="tot"><td>Total de l’avoir (TTC)</td><td class="r">'+mru(a.m)+'</td></tr></tbody></table><p class="sm">Arrêté à la somme de : '+enLettres(a.m)+'.</p>'+dFoot(tvaNote(inv.tvaPct)))}}
+  if(t==='recu'){
+    p=byId(S.pays,id);if(!p)return null;r=p.res?byId(S.res,p.res):null;var who=p.soc?cnom(p.soc):r?cnom(payeurOf(r)===r.client?r.client:r.client):'';var ti=p.m<0?'Reçu de remboursement':p.type==='Acompte'?'Reçu d’acompte':'Reçu de paiement';
+    var iv=r?invOf(r):null;
+    return {title:ti+' '+p.no,html:sheet(dHeader(ti,p.no,p.date)+'<p>'+(p.m<0?'Remboursé à ':'Reçu de ')+'<b>'+esc(who)+'</b> la somme de :</p><div class="big">'+(p.m<0?'− ':'')+mru(Math.abs(p.m))+'</div><p class="sm">'+enLettres(Math.abs(p.m))+'.</p>'+
+      kv([['Mode',esc(p.mode)],['Motif',p.soc?'Règlement de factures sur compte ('+p.alloc.map(function(x){var i=byId(S.invs,x.inv);return esc(i?i.no:'')}).join(', ')+')':p.type==='Acompte'?'Acompte sur la réservation '+esc(r.no):p.m<0?'Remboursement, réservation '+esc(r.no):'Règlement de la facture '+esc(iv?iv.no:'')],['Référence',esc(p.ref||'—')]])+
+      (r&&!p.soc?'<p class="sm">Situation de la réservation après ce paiement : reste dû '+mru(Math.max(resSolde(r),0))+' (état à ce jour).</p>':'')+'<div class="sig"><div>Le client</div><div>La réception (cachet et signature)</div></div>'+dFoot())}}
+  if(t==='occupation'){
+    if(!dt(id))return null;var T=today();var rows=S.rooms.slice().sort(function(a,b){return a.etage-b.etage||(a.id<b.id?-1:1)});var occ=0,av=0;
+    var body=rows.map(function(x){var o=occRes(x.id,id),hs=isHs(x,id);if(!hs)av++;if(o)occ++;
+      return '<tr><td>'+x.id+'</td><td>'+etLab(x.etage)+'</td><td>'+esc(typ(x.type).nom)+'</td><td>'+(hs?'Hors service':o?'Occupée':'Libre')+'</td><td>'+(o?esc(cnom(o.client)):'')+'</td><td>'+(o?fd(o.arr)+' → '+fd(o.dep):'')+'</td><td class="c">'+(o?o.pers:'')+'</td></tr>'}).join('');
+    var ar=S.res.filter(function(x){return ACTIF.indexOf(x.statut)>=0&&x.arr===id}),dp=S.res.filter(function(x){return ['En séjour','Terminée'].indexOf(x.statut)>=0&&x.dep===id});
+    return {title:'État d’occupation',html:sheet(dHeader('État d’occupation',null,id)+'<p>Nuit du <b>'+fd(id)+'</b> · chambres occupées : <b>'+occ+' / '+av+'</b> ('+(av?Math.round(occ*100/av):0)+' %)'+(id>T?' · prévision d’après les réservations':'')+'</p><div class="scroll"><table><thead><tr><th>Ch.</th><th>Étage</th><th>Type</th><th>État</th><th>Client</th><th>Séjour</th><th class="c">Pers.</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+      '<h3>Arrivées du jour ('+ar.length+')</h3>'+(ar.length?'<p class="sm">'+ar.map(function(x){return 'Ch. '+x.room+' · '+esc(cnom(x.client))}).join(' ; ')+'</p>':'<p class="sm">Aucune.</p>')+'<h3>Départs du jour ('+dp.length+')</h3>'+(dp.length?'<p class="sm">'+dp.map(function(x){return 'Ch. '+x.room+' · '+esc(cnom(x.client))}).join(' ; ')+'</p>':'<p class="sm">Aucun.</p>')+dFoot())}}
+  if(t==='caisse'){
+    if(!dt(id))return null;var cd=caisseDay(id),cl=S.caisse.filter(function(x){return x.date===id})[0];
+    return {title:'Rapport de caisse',html:sheet(dHeader('Rapport de caisse journalier',null,id)+(cl?'':'<div class="warnbox">Journée non clôturée : rapport provisoire</div>')+'<h3>Encaissements du jour</h3>'+payTbl(cd.P.slice().sort(function(a,b){return a.no<b.no?-1:1}))+
+      '<h3>Totaux par mode</h3><table><tbody>'+MODES.map(function(m){return '<tr><td>'+m+'</td><td class="r">'+mru(cd.by[m])+'</td></tr>'}).join('')+'<tr class="tot"><td>Total de la journée</td><td class="r">'+mru(cd.tot)+'</td></tr></tbody></table>'+
+      '<h3>Clôture</h3>'+(cl?kv([['Espèces attendues',mru(cl.attendu)],['Espèces comptées',mru(cl.compte)],['Écart',(cl.ecart>0?'+':'')+fmt(cl.ecart)+' MRU'],['Remarque',esc(cl.note||'—')]]):'<p class="sm">Non clôturée.</p>')+'<div class="sig"><div>Caissier(ère)</div><div>Responsable</div></div>'+dFoot())}}
+  if(t==='releve'){
+    c=cli(id);if(!c||c.type!=='Société')return null;var iv2=socInvs(c.id),T3=today();
+    var rows2=iv2.map(function(i){var rr=resByInv(i),av2=sum(avoirsOf(i),function(a){return a.m});return '<tr><td>'+esc(i.no)+'</td><td>'+fd(i.date)+'</td><td>'+(rr?esc(cnom(rr.client))+' (ch. '+rr.room+')':'')+'</td><td>'+fd(invDue(i))+'</td><td class="r">'+mru(i.ttc)+'</td><td class="r">'+(av2?'− '+mru(av2):'—')+'</td><td class="r">'+mru(invPaid(i))+'</td><td class="r">'+mru(invSolde(i))+'</td></tr>'}).join('');
+    var rg=S.pays.filter(function(x){return x.soc===c.id});
+    return {title:'Relevé · '+c.nom,html:sheet(dHeader('Relevé client société',null,T3)+kv([['Société',esc(c.nom)],['NIF (fictif)',esc(c.nif||'—')],['Contact',esc(c.contact||'')],['Adresse',esc(c.adresse||'')],['Échéance',(c.terme||0)+' jours']])+'<h3>Factures</h3><div class="scroll"><table><thead><tr><th>Facture</th><th>Date</th><th>Séjour</th><th>Échéance</th><th class="r">TTC</th><th class="r">Avoirs</th><th class="r">Payé</th><th class="r">Solde</th></tr></thead><tbody>'+rows2+
+      '<tr class="tot"><td colspan="4">Totaux</td><td class="r">'+mru(sum(iv2,function(i){return i.ttc}))+'</td><td class="r">'+mru(sum(iv2,function(i){return sum(avoirsOf(i),function(a){return a.m})}))+'</td><td class="r">'+mru(sum(iv2,invPaid))+'</td><td class="r">'+mru(sum(iv2,invSolde))+'</td></tr></tbody></table></div>'+
+      '<h3>Règlements reçus</h3>'+payTbl(rg)+'<p><b>Solde dû à ce jour : '+mru(socDue(c.id))+'</b>'+(iv2.some(function(i){return invSolde(i)>0&&invDue(i)<T3})?' dont des factures échues.':'.')+'</p>'+dFoot(tvaNote(S.param.tva)))}}
+  return null}
+var PRINT='';
+function vDoc(t,id){
+  var d=dDoc(t,id);if(!d)return nf();
+  var back=['documents','Documents'];
+  if(d.err)return head('Document indisponible',null,back)+'<div class="card"><div class="empty">'+ic('warn','lg')+'<div>'+esc(d.err)+'</div></div></div>';
+  PRINT=d.html;
+  return head(d.title,'<button class="btn primary" type="button" data-a="print">'+ic('print','sm')+'Imprimer / PDF</button>',back)+(d.note?'<div class="notice warn">'+esc(d.note)+'</div>':'')+d.html}
+
+/* ---------- navigation, actions, démarrage ---------- */
+var NAV=[['','dash','Tableau de bord'],['chambres','bed','Chambres'],['planning','cal','Planning'],['reservations','book','Réservations'],['clients','users','Clients'],['facturation','receipt','Facturation'],['documents','doc','Documents A4'],['parametres','cog','Paramètres']];
+var BNAV=[['','dash','Accueil'],['chambres','bed','Chambres'],['planning','cal','Planning'],['reservations','book','Réserv.'],['facturation','receipt','Factures'],['plus','more','Plus']];
+function route(){return location.hash.replace(/^#\/?/,'').split('/').map(function(x){try{return decodeURIComponent(x)}catch(e){return x}})}
+function navHtml(items,cur,mob){
+  return items.map(function(i){var on=i[0]===cur||(i[0]==='plus'&&['clients','client','documents','parametres','plus','doc'].indexOf(cur)>=0)||(i[0]==='chambres'&&cur==='chambre')||(i[0]==='reservations'&&cur==='reservation')||(i[0]==='facturation'&&cur==='facture')||(i[0]==='documents'&&cur==='doc')||(i[0]==='clients'&&cur==='client');
+    return '<a href="#/'+i[0]+'" class="'+(on?'active':'')+'"'+(on?' aria-current="page"':'')+'>'+ic(i[1])+'<span>'+i[2]+'</span></a>'}).join('')}
+var lastKey=null;
+function render(){
+  var r=route(),n=r[0]||'',h;
+  try{
+    switch(n){
+      case '':h=vDash();break;
+      case 'chambres':h=vChambres(r[1]==='menage'?'menage':r[1]==='tarifs'?'tarifs':'plan');break;
+      case 'chambre':h=vChambre(r[1]);break;
+      case 'planning':h=vPlanning();break;
+      case 'reservations':h=vResList();break;case 'reservation':h=vRes(r[1]);break;
+      case 'clients':h=vClients(r[1]==='societes'?'societes':'particuliers');break;case 'client':h=vClient(r[1]);break;
+      case 'facturation':h=vFact(['encaissements','avoirs','societes','caisse'].indexOf(r[1])>=0?r[1]:'factures');break;case 'facture':h=vFacture(r[1]);break;
+      case 'documents':h=vDocs();break;case 'parametres':h=vParam();break;case 'plus':h=vPlus();break;
+      case 'doc':PRINT='';h=vDoc(r[1],r[2]);break;
+      default:h=nf()}
+  }catch(e){console.error(e);h=head('Erreur')+'<div class="card"><div class="empty"><div>Une erreur est survenue à l’affichage.</div>'+btn('reset','Réinitialiser les données de démo',{c:'danger'})+'</div></div>'}
+  var warn=storeOK?'':'<div class="notice warn">Stockage du navigateur indisponible : la démo fonctionne mais les modifications ne seront pas conservées.</div>';
+  var mob='<div class="mobile-brand"><div class="logo"><span class="logo-mark">'+ic('bed')+'</span><span>'+esc(S.param.hotel)+'<small>Établissement fictif</small></span></div><span class="demo-badge">Données fictives</span></div>';
+  var foot='<div class="foot"><span>Démo éditée par Integra Solutions · données fictives, aucun paiement en ligne, aucune connexion à des plateformes, pas de comptabilité.</span><div class="btns">'+btn('reset','Réinitialiser les données de démo',{c:'text sm'})+'</div></div>';
+  $('#main').innerHTML=mob+warn+h+foot;
+  $('#side .logo span:last-child').innerHTML=esc(S.param.hotel)+'<small>Établissement fictif · Nouakchott</small>';
+  $('#nav').innerHTML=navHtml(NAV,n);$('#bnav').innerHTML=navHtml(BNAV,n,true);
+  $('#printRoot').innerHTML=n==='doc'?PRINT:'';
+  var key=location.hash;if(key!==lastKey){window.scrollTo(0,0);lastKey=key}
+  document.title=(n==='doc'?'Document A4':(NAV.filter(function(x){return x[0]===n})[0]||['','','Gestion hôtelière'])[2])+' (démo) – Integra Solutions'}
+function recovery(bad){
+  $('#main').innerHTML='<div class="recov"><div class="card"><h1>Données illisibles</h1><p>Les données enregistrées dans ce navigateur sont incohérentes ('+esc(bad)+'). Vous pouvez repartir du jeu de démonstration.</p>'+btn('reset','Réinitialiser les données de démo',{c:'primary'})+'</div></div>';
+  $('#nav').innerHTML='';$('#bnav').innerHTML=''}
+function after(){save();render()}
+function confirmer(m){try{return window.confirm(m)}catch(e){return true}}
+var A={
+  close:closeModal,ovl:function(el,e){if(e.target===el)closeModal()},
+  newRes:function(){formRes(null)},newResAt:function(el){formRes(null,{room:el.dataset.id,arr:el.dataset.v})},newResRoom:function(el){formRes(null,{room:el.dataset.id})},editRes:function(el){formRes(el.dataset.id)},
+  newClientRes:function(){var g=function(k){var e=$('#f_'+k);return e?e.value:''},pre={room:g('room'),arr:g('arr'),dep:g('dep')};closeModal();
+    formClient(null,'Particulier',function(cid){pre.client=cid;formRes(null,pre)})},
+  checkin:function(el){formCheckin(el.dataset.id)},checkout:function(el){formCheckout(el.dataset.id)},cancel:function(el){formCancel(el.dataset.id,'annul')},noshow:function(el){formCancel(el.dataset.id,'noshow')},
+  extra:function(el){formExtra(el.dataset.id)},prolong:function(el){formProlong(el.dataset.id)},
+  voidExtra:function(el){var r=byId(S.res,el.dataset.id);if(!r||r.statut!=='En séjour'||invOf(r)){toast('Ligne non modifiable.',1);return}var x=r.extras.filter(function(e){return e.id===el.dataset.id2})[0];if(!x)return;
+    if(!confirmer('Annuler cette ligne ? Elle reste visible, barrée.'))return;x.void=true;logR(r,'Extra annulé : '+x.lib);after();toast('Ligne annulée.')},
+  pay:function(el){formPay(el.dataset.id||null)},payInv:function(el){formPay(null,el.dataset.id)},refund:function(el){formRefund(el.dataset.id)},refundInv:function(el){var i=byId(S.invs,el.dataset.id);if(i)formRefund(i.res)},
+  avoir:function(el){formAvoir(el.dataset.id)},socpay:function(el){formSocPay(el.dataset.id||null)},
+  newClient:function(){formClient(null,'Particulier')},newSoc:function(){formClient(null,'Société')},editClient:function(el){formClient(el.dataset.id)},
+  mn:function(el){var rm=room(el.dataset.id);if(!rm)return;rm.menage=el.dataset.v;after();toast('Chambre '+rm.id+' : ménage '+rm.menage.toLowerCase()+'.')},
+  newRoom:function(){formRoom()},editRoom:function(el){formRoom(el.dataset.id)},hs:function(el){formHs(el.dataset.id)},
+  endHs:function(el){var rm=room(el.dataset.id);rm.hs=null;after();toast('Chambre '+rm.id+' remise en service.')},
+  editType:function(el){formType(el.dataset.id)},param:formParam,cloture:function(el){formCloture(el.dataset.id)},
+  pv:function(el){UI.pv=el.dataset.v;render()},ptoday:function(){UI.pd=null;render()},pshift:function(el){UI.pd=addDays(UI.pd||today(),+el.dataset.v);render()},
+  reset:function(){if(!confirmer('Réinitialiser toutes les données de démonstration ?'))return;resetDemo()},
+  docgo:function(el){var p=el.dataset.v.split(':'),s=$('#'+p[1]);if(!s||!s.value){toast('Aucun élément à ouvrir.',1);return}location.hash='#/doc/'+p[0]+'/'+encodeURIComponent(s.value)},
+  print:function(){$('#printRoot').innerHTML=PRINT;try{window.print()}catch(e){toast('Impression indisponible.',1)}}
+};
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var f=A[el.dataset.a];if(f){if(el.tagName==='BUTTON'&&el.type==='submit')return;f(el,e)}});
+document.addEventListener('submit',function(e){if(e.target.id==='f'){e.preventDefault();submitForm()}});
+function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(parse(s))}
+document.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='fres'){UI.fRes=t.value;var l=$('#resList');if(l)l.innerHTML=resRows();return}
+  if(t.id==='ffac'){UI.fFac=t.value;render();return}
+  if(t.id==='pdate'&&validDate(t.value)){UI.pd=t.value;render();return}
+  if(t.id==='cdate'&&validDate(t.value)&&t.value<=today()){UI.cd=t.value;render();return}
+  if(CUR&&CUR.live)CUR.live(e)});
+document.addEventListener('input',function(e){var t=e.target;
+  if(t.id==='qres'){UI.q=t.value;var l=$('#resList');if(l)l.innerHTML=resRows();return}
+  if(t.id==='qcli'){UI.qc=t.value;var c=$('#cliList');if(c)c.innerHTML=cliRows(c.dataset.tab);return}
+  if(CUR&&CUR.live)CUR.live(e)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#modalRoot .overlay'))closeModal()});
+window.addEventListener('hashchange',function(){if(S){closeModal();render()}});
+(function(){var r=load();if(r.error){recovery(r.error);return}render()})();
+
+</script>
+</body>
+</html>
